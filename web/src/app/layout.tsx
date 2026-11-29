@@ -4,10 +4,10 @@ import BiometricGate from "@/components/BiometricGate";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Campus Orbit Web — Your campus, in orbit",
+  title: "Grimoire — Your week, in orbit",
   description: "A calmer, clearer way to map your classes, attendance, deadlines, and study week.",
   openGraph: {
-    title: "Campus Orbit Web — Your campus, in orbit",
+    title: "Grimoire — Your week, in orbit",
     description: "A thoughtful home for your classes, attendance, and everything you’re working toward.",
     type: "website",
   },
@@ -32,7 +32,7 @@ export default function RootLayout({
           <SiteHeader />
           <main className="site-main">{children}</main>
           <footer className="site-footer">
-            <p>© {new Date().getFullYear()} CAMPUS ORBIT WEB · MADE FOR THE IN-BETWEEN</p>
+            <p>© {new Date().getFullYear()} GRIMOIRE · MADE FOR THE IN-BETWEEN</p>
             <div>
               <a href="/privacy">Privacy</a>
               <a href="/terms">Terms</a>

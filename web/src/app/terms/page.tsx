@@ -7,7 +7,7 @@ export default function TermsPage() {
       <section className="space-y-3 text-sm text-white/80">
         <h2 className="text-[#b7f479] font-bold text-lg">1. Usage Agreement</h2>
         <p>
-          By accessing Campus Orbit Web or its companion Android app, College Timetable Pro, you agree to these terms. Campus Orbit Web is provided as a student productivity tool.
+          By accessing Grimoire Web or its companion Android app, Grimoire, you agree to these terms. Grimoire is provided as a student productivity tool.
         </p>
       </section>
     </div>

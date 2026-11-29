@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Orbital Arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,67C35,55 56,46 84,42"
+        android:strokeWidth="2.4"
+        android:strokeColor="#90DBFF"
+        android:strokeLineCap="round" />
+    <!-- Open Grimoire Book -->
+    <path
+        android:fillColor="#2EB7F479"
+        android:pathData="M29,42C29,39.8 30.8,38 33,38C40.5,38 47.8,40.8 54,45.5C60.2,40.8 67.5,38 75,38C77.2,38 79,39.8 79,42V69.5C79,71.4 77.4,73 75.5,73C68,73 60.5,75.2 54,79.5C47.5,75.2 40,73 32.5,73C30.6,73 29,71.4 29,69.5Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#B7F479"
+        android:strokeLineJoin="round" />
+    <!-- Center Spine -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,45.5V79.5"
+        android:strokeWidth="2.8"
+        android:strokeColor="#EDF1E9"
+        android:strokeLineCap="round" />
+    <!-- Arcane Spark -->
+    <path
+        android:fillColor="#B7F479"
+        android:pathData="M54,23L56.8,30.2L64,33L56.8,35.8L54,43L51.2,35.8L44,33L51.2,30.2Z" />
+</vector>

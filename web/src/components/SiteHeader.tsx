@@ -65,12 +65,16 @@ export default function SiteHeader() {
 
   return (
     <header className="site-header">
-      <Link href="/" className="brand" aria-label="Campus Orbit Web home">
+      <Link href="/" className="brand" aria-label="Grimoire home">
         <span className="brand-mark brand-logo-mark" aria-hidden="true">
           <span className="brand-orbit"><i /></span>
-          <GraduationCap size={17} strokeWidth={1.9} />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.5 8.2C4.5 7.5 5.1 7 5.8 7C8.2 7 10.4 7.8 12 9.2C13.6 7.8 15.8 7 18.2 7C18.9 7 19.5 7.5 19.5 8.2V17.4C19.5 18 19 18.5 18.4 18.5C16 18.5 13.8 19.1 12 20.4C10.2 19.1 8 18.5 5.6 18.5C5 18.5 4.5 18 4.5 17.4V8.2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M12 9.2V20.4" stroke="#EDF1E9" strokeWidth="1.3" strokeLinecap="round" />
+            <path d="M12 2.6L12.9 4.9L15.2 5.8L12.9 6.7L12 9L11.1 6.7L8.8 5.8L11.1 4.9L12 2.6Z" fill="currentColor" />
+          </svg>
         </span>
-        <span className="brand-name">CAMPUS<span> / </span>ORBIT</span>
+        <span className="brand-name">GRIMOIRE</span>
         <span className="brand-platform">WEB</span>
       </Link>
 

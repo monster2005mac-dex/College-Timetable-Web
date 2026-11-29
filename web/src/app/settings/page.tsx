@@ -126,7 +126,7 @@ export default function SettingsPage() {
     try {
       await clearUserFirestoreData(user.uid);
       setIsClearDialogOpen(false);
-      setClearDataMessage("Your Campus Orbit data has been removed from Firestore. Your account is still active.");
+      setClearDataMessage("Your Grimoire data has been removed from Firestore. Your account is still active.");
     } catch {
       setClearDataError("We couldn’t clear all of your cloud data. Check your connection and try again.");
     } finally {

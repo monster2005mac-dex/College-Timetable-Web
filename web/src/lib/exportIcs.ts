@@ -23,7 +23,7 @@ export function exportTimetableIcs(entries: ClassEntry[]) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//College Timetable Pro//EN",
+    "PRODID:-//Grimoire//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
   ];
