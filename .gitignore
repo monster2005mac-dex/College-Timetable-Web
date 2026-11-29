@@ -1,14 +1,14 @@
 # Android build outputs & local config
 *.iml
-.gradle
-/local.properties
-/.idea/
+/android/.gradle
+/android/local.properties
+/android/.idea/
+/android/build
+/android/app/build
+/android/captures
+/android/.externalNativeBuild
+/android/.cxx
 .DS_Store
-/build
-/app/build
-/captures
-.externalNativeBuild
-.cxx
 
 # Web Node & Next.js build outputs
 /web/node_modules
