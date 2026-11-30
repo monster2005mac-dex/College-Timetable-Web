@@ -1,6 +1,7 @@
 package com.example.collegetimetable
 
 import android.content.Context
+import android.os.Build
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -8,15 +9,25 @@ import androidx.fragment.app.FragmentActivity
 
 object SecurityManager {
 
+    private val allowedAuthenticators: Int
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        } else {
+            BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        }
+
     fun isBiometricAvailable(context: Context): Boolean {
         val biometricManager = BiometricManager.from(context)
-        return biometricManager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        ) == BiometricManager.BIOMETRIC_SUCCESS
+        return biometricManager.canAuthenticate(allowedAuthenticators) == BiometricManager.BIOMETRIC_SUCCESS
     }
 
     fun promptBiometricUnlock(
         activity: FragmentActivity,
+        title: String = "Unlock Grimoire",
+        subtitle: String = "Use your phone fingerprint, face, or screen lock",
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -35,11 +46,9 @@ object SecurityManager {
         }
 
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Unlock Grimoire")
-            .setSubtitle("Authenticate to view your timetable and attendance")
-            .setAllowedAuthenticators(
-                BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
-            )
+            .setTitle(title)
+            .setSubtitle(subtitle)
+            .setAllowedAuthenticators(allowedAuthenticators)
             .build()
 
         val biometricPrompt = BiometricPrompt(activity, executor, callback)

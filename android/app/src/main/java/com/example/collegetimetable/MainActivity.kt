@@ -43,10 +43,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -213,7 +219,62 @@ fun TimetableApp(
     var selectedAccentTheme by remember {
         mutableStateOf(prefs.getString("accent_theme", "") ?: "")
     }
+    var biometricLockEnabled by remember {
+        mutableStateOf(prefs.getBoolean("biometric_lock_enabled", false))
+    }
+    var isAppLocked by rememberSaveable {
+        mutableStateOf(biometricLockEnabled && SecurityManager.isBiometricAvailable(context))
+    }
+    var isAuthenticating by remember { mutableStateOf(false) }
+    var biometricLockError by remember { mutableStateOf<String?>(null) }
     var userProfile by remember { mutableStateOf(UserProfile()) }
+
+    LaunchedEffect(biometricLockEnabled) {
+        prefs.edit().putBoolean("biometric_lock_enabled", biometricLockEnabled).apply()
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, biometricLockEnabled) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP &&
+                biometricLockEnabled &&
+                !isAuthenticating &&
+                SecurityManager.isBiometricAvailable(context)
+            ) {
+                isAppLocked = true
+                biometricLockError = null
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    fun triggerAppUnlock() {
+        val activity = context as? FragmentActivity ?: return
+        if (isAuthenticating) return
+        isAuthenticating = true
+        biometricLockError = null
+        SecurityManager.promptBiometricUnlock(
+            activity = activity,
+            title = "Unlock Grimoire",
+            subtitle = "Use your phone fingerprint, face, or screen lock",
+            onSuccess = {
+                isAuthenticating = false
+                isAppLocked = false
+                biometricLockError = null
+            },
+            onError = { err ->
+                isAuthenticating = false
+                biometricLockError = err
+            }
+        )
+    }
+
+    LaunchedEffect(isAppLocked) {
+        if (isAppLocked && biometricLockEnabled) {
+            triggerAppUnlock()
+        }
+    }
 
     LaunchedEffect(selectedAccentTheme) {
         prefs.edit().putString("accent_theme", selectedAccentTheme).apply()
@@ -734,6 +795,11 @@ fun TimetableApp(
                                         TimetableWidget.refreshAll(context)
                                     }
                                 },
+                                biometricLockEnabled = biometricLockEnabled,
+                                onBiometricLockToggled = { enabled ->
+                                    biometricLockEnabled = enabled
+                                    if (!enabled) isAppLocked = false
+                                },
                                 isResettingData = isResettingData,
                                 onResetAllDataClicked = {
                                     if (isResettingData) return@SettingsScreen
@@ -761,6 +827,8 @@ fun TimetableApp(
                                         weekStartsMonday = true
                                         remindersEnabled = true
                                         reminderLeadMinutes = 10
+                                        biometricLockEnabled = false
+                                        isAppLocked = false
                                         isResettingData = false
 
                                         coroutineScope.launch {
@@ -835,6 +903,91 @@ fun TimetableApp(
                                 tint = Color.White,
                                 modifier = Modifier.size(28.dp)
                             )
+                        }
+                    }
+                }
+            }
+
+            // PhonePe-Style Full-Screen Biometric Lock Overlay
+            if (isAppLocked && biometricLockEnabled) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(OrbitBackground.copy(alpha = 0.96f))
+                        .clickable(enabled = false) {},
+                    contentAlignment = Alignment.Center
+                ) {
+                    GlassPanel(
+                        hazeState = hazeState,
+                        modifier = Modifier
+                            .fillMaxWidth(0.88f)
+                            .padding(16.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        shadowElevation = 24.dp,
+                        glassAlphaTop = 0.96f,
+                        glassAlphaBottom = 0.92f
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(animatedAccent.copy(alpha = 0.2f))
+                                    .border(1.5.dp, animatedAccent, RoundedCornerShape(18.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_grimoire_logo),
+                                    contentDescription = "Grimoire",
+                                    modifier = Modifier.size(36.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.size(16.dp))
+                            Text(
+                                text = "Grimoire is Locked",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = OrbitForeground
+                            )
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(
+                                text = "Use your phone fingerprint, face, or screen lock to continue.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = OrbitMuted
+                            )
+                            biometricLockError?.let { err ->
+                                Spacer(modifier = Modifier.size(10.dp))
+                                Text(
+                                    text = err,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = GlassErrorColor
+                                )
+                            }
+                            Spacer(modifier = Modifier.size(20.dp))
+                            Button(
+                                onClick = { triggerAppUnlock() },
+                                colors = ButtonDefaults.buttonColors(containerColor = animatedAccent),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Fingerprint,
+                                    contentDescription = null,
+                                    tint = Color(0xFF10160C),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Unlock Grimoire",
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF10160C)
+                                )
+                            }
                         }
                     }
                 }

@@ -56,8 +56,10 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Person
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -70,6 +72,7 @@ import com.example.collegetimetable.GlassPanel
 import com.example.collegetimetable.GrimoireAccent
 import com.example.collegetimetable.OnGlassErrorColor
 import com.example.collegetimetable.OrbitLine
+import com.example.collegetimetable.SecurityManager
 import com.example.collegetimetable.TimetableExporter
 import com.example.collegetimetable.UserProfile
 import com.example.collegetimetable.builtinWallpapers
@@ -98,6 +101,8 @@ fun SettingsScreen(
     selectedAccentTheme: String,
     onAccentThemeSelected: (String) -> Unit,
     onImportEntries: (List<ClassEntry>) -> Unit,
+    biometricLockEnabled: Boolean,
+    onBiometricLockToggled: (Boolean) -> Unit,
     isResettingData: Boolean,
     onResetAllDataClicked: () -> Unit
 ) {
@@ -738,6 +743,91 @@ fun SettingsScreen(
                         Text("Import", style = MaterialTheme.typography.labelSmall, color = Color.White)
                     }
                 }
+            }
+        }
+
+        // Biometric App Lock Card (PhonePe-style)
+        val biometricAvailable = remember { SecurityManager.isBiometricAvailable(context) }
+        GlassPanel(
+            hazeState = hazeState,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            shadowElevation = 10.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(accentColor.copy(alpha = 0.25f))
+                            .border(1.dp, accentColor, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Fingerprint,
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = "App Biometric Lock",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = when {
+                                !biometricAvailable -> "Set up fingerprint or screen lock in phone settings"
+                                biometricLockEnabled -> "Locks Grimoire on launch & background"
+                                else -> "Require fingerprint, face, or PIN to open"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            color = Color.White.copy(alpha = 0.75f)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Switch(
+                    checked = biometricLockEnabled,
+                    enabled = biometricAvailable,
+                    onCheckedChange = { wantEnable ->
+                        if (!wantEnable) {
+                            onBiometricLockToggled(false)
+                        } else {
+                            val activity = context as? FragmentActivity
+                            if (activity != null) {
+                                SecurityManager.promptBiometricUnlock(
+                                    activity = activity,
+                                    title = "Enable Grimoire Lock",
+                                    subtitle = "Verify your fingerprint or screen lock to turn on App Lock",
+                                    onSuccess = { onBiometricLockToggled(true) },
+                                    onError = { err ->
+                                        Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+                                    }
+                                )
+                            }
+                        }
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = accentColor,
+                        uncheckedThumbColor = Color.White.copy(alpha = 0.6f),
+                        uncheckedTrackColor = Color.White.copy(alpha = 0.2f)
+                    )
+                )
             }
         }
 
