@@ -115,6 +115,22 @@ export default function AttendancePage() {
               percentage: 100,
             };
             const isSafe = rec.percentage >= targetPct;
+            const targetFraction = targetPct / 100;
+            const bunkText = (() => {
+              if (rec.totalConducted === 0) return "No classes logged yet";
+              if (isSafe) {
+                const maxTotal = rec.attended / targetFraction;
+                const safeSkips = Math.max(0, Math.floor(maxTotal - rec.totalConducted));
+                return safeSkips > 0
+                  ? `Safe to skip ${safeSkips} ${safeSkips === 1 ? "class" : "classes"}`
+                  : "On track — don’t skip next class";
+              }
+              const needed = Math.max(
+                1,
+                Math.ceil((targetFraction * rec.totalConducted - rec.attended) / (1 - targetFraction))
+              );
+              return `Attend next ${needed} ${needed === 1 ? "class" : "classes"}`;
+            })();
 
             return (
               <div key={sub} className="glass-panel p-6 space-y-4">
@@ -153,7 +169,7 @@ export default function AttendancePage() {
                         : "bg-red-500/20 text-red-300 border border-red-500/30"
                     }`}
                   >
-                    {isSafe ? "Above target" : "Attend the next class"}
+                    {bunkText}
                   </span>
 
                   <div className="flex space-x-2">

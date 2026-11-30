@@ -20,7 +20,7 @@ object FirestoreSyncManager {
         }
 
         val userDocument = db.collection("users").document(user.uid)
-        val collectionNames = listOf("entries", "attendance", "exams", "profile")
+        val collectionNames = listOf("entries", "attendance", "exams", "profile", "notes")
         val documents = mutableListOf<DocumentReference>()
 
         fun deleteBatch(offset: Int) {
@@ -219,7 +219,8 @@ object FirestoreSyncManager {
                     UserProfile(
                         displayName = snapshot.getString("displayName") ?: "",
                         profileDriveUrl = snapshot.getString("profileDriveUrl") ?: "",
-                        profileImageUrl = snapshot.getString("profileImageUrl") ?: ""
+                        profileImageUrl = snapshot.getString("profileImageUrl") ?: "",
+                        accentTheme = snapshot.getString("accentTheme") ?: ""
                     )
                 )
             }
@@ -229,6 +230,7 @@ object FirestoreSyncManager {
         displayName: String? = null,
         profileDriveUrl: String? = null,
         profileImageUrl: String? = null,
+        accentTheme: String? = null,
         onComplete: (Exception?) -> Unit
     ) {
         val user = auth.currentUser
@@ -240,6 +242,7 @@ object FirestoreSyncManager {
         if (displayName != null) updates["displayName"] = displayName
         if (profileDriveUrl != null) updates["profileDriveUrl"] = profileDriveUrl
         if (profileImageUrl != null) updates["profileImageUrl"] = profileImageUrl
+        if (accentTheme != null) updates["accentTheme"] = accentTheme
         if (updates.isEmpty()) {
             onComplete(null)
             return
@@ -249,5 +252,49 @@ object FirestoreSyncManager {
             .set(updates, SetOptions.merge())
             .addOnSuccessListener { onComplete(null) }
             .addOnFailureListener(onComplete)
+    }
+
+    fun subscribeNotes(onNotesUpdated: (List<NoteEntry>) -> Unit): ListenerRegistration? {
+        val user = auth.currentUser ?: return null
+        return db.collection("users").document(user.uid)
+            .collection("notes")
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) return@addSnapshotListener
+                val list = snapshot.documents.mapNotNull { doc ->
+                    val id = doc.getString("id") ?: doc.id
+                    val title = doc.getString("title") ?: return@mapNotNull null
+                    NoteEntry(
+                        id = id,
+                        subject = doc.getString("subject") ?: "",
+                        title = title,
+                        content = doc.getString("content") ?: "",
+                        isDone = doc.getBoolean("isDone") ?: false,
+                        updatedAt = doc.getLong("updatedAt") ?: 0L
+                    )
+                }.sortedWith(compareBy<NoteEntry> { it.isDone }.thenByDescending { it.updatedAt })
+                onNotesUpdated(list)
+            }
+    }
+
+    fun saveNoteToCloud(note: NoteEntry) {
+        val user = auth.currentUser ?: return
+        val map = mapOf(
+            "id" to note.id,
+            "subject" to note.subject,
+            "title" to note.title,
+            "content" to note.content,
+            "isDone" to note.isDone,
+            "updatedAt" to note.updatedAt
+        )
+        db.collection("users").document(user.uid)
+            .collection("notes").document(note.id)
+            .set(map)
+    }
+
+    fun deleteNoteFromCloud(noteId: String) {
+        val user = auth.currentUser ?: return
+        db.collection("users").document(user.uid)
+            .collection("notes").document(noteId)
+            .delete()
     }
 }

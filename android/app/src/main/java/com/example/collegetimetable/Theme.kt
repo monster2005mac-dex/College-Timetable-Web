@@ -25,6 +25,18 @@ val OrbitLine = Color(0x1AE5EFE3)
 val OrbitLime = Color(0xFFB7F479)
 val OrbitBlue = Color(0xFF90DBFF)
 val OrbitPeach = Color(0xFFFFBD88)
+val OrbitViolet = Color(0xFFC7B8FF)
+
+enum class GrimoireAccent(val key: String, val label: String, val color: Color) {
+    LIME("lime", "Lime", OrbitLime),
+    BLUE("blue", "Ice Blue", OrbitBlue),
+    PEACH("peach", "Peach", OrbitPeach),
+    VIOLET("violet", "Violet", OrbitViolet);
+
+    companion object {
+        fun fromKey(key: String?): GrimoireAccent? = entries.firstOrNull { it.key == key }
+    }
+}
 
 // --- Theme Semantic Color Tokens ---
 val GlassSuccessColor = Color(0xFFB7F479)

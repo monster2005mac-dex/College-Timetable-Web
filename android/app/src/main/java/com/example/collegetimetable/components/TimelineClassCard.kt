@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
@@ -72,7 +74,9 @@ fun TimelineClassCard(
     hazeState: HazeState,
     is24Hour: Boolean = false,
     onClick: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onMarkAttended: (() -> Unit)? = null,
+    onMarkMissed: (() -> Unit)? = null
 ) {
     val haptic = LocalHapticFeedback.current
     val accent = classColors[entry.colorIndex % classColors.size]
@@ -397,6 +401,76 @@ fun TimelineClassCard(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
+
+                    if (onMarkAttended != null || onMarkMissed != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (onMarkAttended != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(GlassPillShape)
+                                        .background(GlassSuccessColor.copy(alpha = 0.18f))
+                                        .border(1.dp, GlassSuccessColor.copy(alpha = 0.45f), GlassPillShape)
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onMarkAttended()
+                                        }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = "Attended",
+                                            tint = GlassSuccessColor,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = "+ Attended",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = GlassSuccessColor
+                                        )
+                                    }
+                                }
+                            }
+                            if (onMarkMissed != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(GlassPillShape)
+                                        .background(GlassErrorColor.copy(alpha = 0.18f))
+                                        .border(1.dp, GlassErrorColor.copy(alpha = 0.45f), GlassPillShape)
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onMarkMissed()
+                                        }
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Missed",
+                                            tint = OnGlassErrorColor,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = "+ Missed",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = OnGlassErrorColor
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
 
                     // Action Buttons (Edit & Delete)
                     Row(

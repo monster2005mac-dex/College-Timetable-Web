@@ -17,6 +17,8 @@ import {
   ClassEntry,
   clearUserFirestoreData,
   ExamEntry,
+  saveEntry,
+  saveUserProfile,
   subscribeAttendance,
   subscribeEntries,
   subscribeExams,
@@ -41,6 +43,11 @@ export default function SettingsPage() {
   const [isClearingData, setIsClearingData] = useState(false);
   const [clearDataMessage, setClearDataMessage] = useState("");
   const [clearDataError, setClearDataError] = useState("");
+  const [accentTheme, setAccentTheme] = useState("lime");
+  const [shareCodeCopied, setShareCodeCopied] = useState(false);
+  const [importInput, setImportInput] = useState("");
+  const [importStatus, setImportStatus] = useState("");
+  const [importError, setImportError] = useState("");
   const clearDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -80,6 +87,7 @@ export default function SettingsPage() {
     const unsubscribeExams = subscribeExams(user.uid, setExams);
     const unsubscribeProfile = subscribeUserProfile(user.uid, (profile) => {
       setHasSavedProfile(Boolean(profile.displayName || profile.profileDriveUrl || profile.profileImageUrl));
+      setAccentTheme(profile.accentTheme || "lime");
     });
     return () => {
       unsubscribeEntries();
@@ -168,6 +176,132 @@ export default function SettingsPage() {
           )}
         </div>
       </div>
+
+      {/* Synced Accent Theme */}
+      <section className="glass-panel p-6 space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-white">Synced accent theme</h2>
+          <p className="text-xs text-white/70 mt-1">Synced live across Grimoire Web and Android.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {[
+            { key: "lime", label: "Lime", hex: "#b7f479" },
+            { key: "blue", label: "Ice Blue", hex: "#90dbff" },
+            { key: "peach", label: "Peach", hex: "#ffbd88" },
+            { key: "violet", label: "Violet", hex: "#c7b8ff" },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              disabled={!user}
+              onClick={async () => {
+                if (!user) return;
+                setAccentTheme(item.key);
+                await saveUserProfile(user.uid, { accentTheme: item.key });
+              }}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
+                accentTheme === item.key ? "bg-white/15 border-white/50 text-white" : "bg-white/5 border-white/10 text-white/70"
+              }`}
+            >
+              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.hex }} />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Timetable Share & Import */}
+      <section className="glass-panel p-6 space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-white">Timetable share &amp; import</h2>
+          <p className="text-xs text-white/70 mt-1">Copy a GRIMOIRE1 share code for classmates or paste a code / JSON to import classes.</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              const payload = entries.filter((e) => !e.dateIso && !e.isCancelled).map((e) => ({
+                subject: e.subject,
+                room: e.room,
+                teacher: e.teacher,
+                day: e.day,
+                startMin: e.startMin,
+                endMin: e.endMin,
+                colorIndex: e.colorIndex,
+              }));
+              const bytes = new TextEncoder().encode(JSON.stringify(payload));
+              let bin = "";
+              bytes.forEach((b) => { bin += String.fromCharCode(b); });
+              const code = `GRIMOIRE1:${btoa(bin)}`;
+              navigator.clipboard?.writeText(code);
+              setShareCodeCopied(true);
+              window.setTimeout(() => setShareCodeCopied(false), 2500);
+            }}
+            className="button-primary text-xs"
+          >
+            {shareCodeCopied ? "Share code copied!" : "Copy share code"}
+          </button>
+        </div>
+        <div className="space-y-2">
+          <textarea
+            value={importInput}
+            onChange={(e) => { setImportInput(e.target.value); setImportError(""); setImportStatus(""); }}
+            rows={3}
+            placeholder="Paste GRIMOIRE1:... share code or schedule JSON…"
+            className="w-full rounded-xl border border-white/15 bg-black/30 p-3 text-xs text-white outline-none focus:border-[#b7f479]"
+          />
+          <button
+            type="button"
+            disabled={!user || !importInput.trim()}
+            onClick={async () => {
+              if (!user) return;
+              setImportError("");
+              setImportStatus("");
+              try {
+                const raw = importInput.trim();
+                let jsonText = raw;
+                if (raw.startsWith("GRIMOIRE1:")) {
+                  const bin = atob(raw.slice("GRIMOIRE1:".length).trim());
+                  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+                  jsonText = new TextDecoder().decode(bytes);
+                }
+                const parsed = JSON.parse(jsonText);
+                const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.schedule) ? parsed.schedule : [];
+                let count = 0;
+                for (let i = 0; i < list.length; i += 1) {
+                  const item = list[i];
+                  if (!item?.subject) continue;
+                  const id = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${i}`;
+                  await saveEntry(user.uid, {
+                    id,
+                    subject: String(item.subject).trim(),
+                    room: String(item.room ?? ""),
+                    teacher: String(item.teacher ?? ""),
+                    day: Math.min(7, Math.max(1, Number(item.day) || 1)),
+                    startMin: Math.max(0, Number(item.startMin) || 540),
+                    endMin: Math.max(15, Number(item.endMin) || 600),
+                    colorIndex: Number(item.colorIndex) || i % 8,
+                  });
+                  count += 1;
+                }
+                if (count === 0) {
+                  setImportError("No valid classes found in that input.");
+                } else {
+                  setImportStatus(`Imported ${count} classes!`);
+                  setImportInput("");
+                }
+              } catch {
+                setImportError("Invalid share code or JSON format.");
+              }
+            }}
+            className="px-4 py-2 rounded-full glass-button text-xs font-bold text-white disabled:opacity-50"
+          >
+            Import classes
+          </button>
+          {importStatus && <p className="text-xs text-[#d7ffb5]" role="status">{importStatus}</p>}
+          {importError && <p className="text-xs text-red-300" role="alert">{importError}</p>}
+        </div>
+      </section>
 
       <section className="glass-panel space-y-4 p-6" aria-labelledby="biometric-settings-title">
         <div className="flex items-start gap-3">

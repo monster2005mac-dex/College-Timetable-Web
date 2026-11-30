@@ -53,7 +53,17 @@ fun formatTime(minutes: Int): String {
 data class UserProfile(
     val displayName: String = "",
     val profileDriveUrl: String = "",
-    val profileImageUrl: String = ""
+    val profileImageUrl: String = "",
+    val accentTheme: String = ""
+)
+
+data class NoteEntry(
+    val id: String = UUID.randomUUID().toString(),
+    val subject: String = "",
+    val title: String,
+    val content: String = "",
+    val isDone: Boolean = false,
+    val updatedAt: Long = System.currentTimeMillis()
 )
 
 data class DriveImageLink(

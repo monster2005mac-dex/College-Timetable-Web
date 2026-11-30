@@ -6,6 +6,7 @@ import { onAuthStateChanged, User } from "firebase/auth";
 import {
   CalendarDays,
   CalendarRange,
+  CheckSquare,
   CircleHelp,
   GraduationCap,
   LayoutDashboard,
@@ -21,8 +22,16 @@ const navigation = [
   { href: "/calendar", label: "Month", icon: CalendarDays },
   { href: "/attendance", label: "Attendance", icon: GraduationCap },
   { href: "/exams", label: "Exams", icon: CircleHelp },
+  { href: "/notes", label: "Notes", icon: CheckSquare },
   { href: "/settings", label: "Settings", icon: SlidersHorizontal },
 ];
+
+const ACCENT_HEX: Record<string, string> = {
+  lime: "#b7f479",
+  blue: "#90dbff",
+  peach: "#ffbd88",
+  violet: "#c7b8ff",
+};
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -52,6 +61,8 @@ export default function SiteHeader() {
       setProfileDisplayName(profile.displayName ?? "");
       setProfileImageUrl(profile.profileImageUrl ?? "");
       setFailedImageUrl("");
+      const hex = profile.accentTheme ? ACCENT_HEX[profile.accentTheme] : undefined;
+      document.documentElement.style.setProperty("--lime", hex ?? "#b7f479");
     });
   }, [user]);
 

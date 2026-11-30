@@ -44,6 +44,16 @@ export interface UserProfile {
   displayName?: string;
   profileDriveUrl?: string;
   profileImageUrl?: string;
+  accentTheme?: string;
+}
+
+export interface NoteEntry {
+  id: string;
+  subject: string;
+  title: string;
+  content: string;
+  isDone: boolean;
+  updatedAt: number;
 }
 
 export function subscribeUserProfile(userId: string, onUpdate: (profile: UserProfile) => void) {
@@ -78,7 +88,7 @@ export async function getUserDataExport(userId: string) {
 
 export async function clearUserFirestoreData(userId: string) {
   const userPath = ["users", userId] as const;
-  const collectionNames = ["entries", "attendance", "exams", "profile"] as const;
+  const collectionNames = ["entries", "attendance", "exams", "profile", "notes"] as const;
 
   for (const collectionName of collectionNames) {
     const snapshot = await getDocs(collection(db, ...userPath, collectionName));
@@ -169,5 +179,33 @@ export async function saveExamEntry(userId: string, exam: ExamEntry) {
 // Delete Exam Entry
 export async function deleteExamEntry(userId: string, examId: string) {
   const docRef = doc(db, "users", userId, "exams", examId);
+  await deleteDoc(docRef);
+}
+
+// Real-time Notes listener
+export function subscribeNotes(
+  userId: string,
+  onUpdate: (notes: NoteEntry[]) => void
+) {
+  const colRef = collection(db, "users", userId, "notes");
+  return onSnapshot(colRef, (snapshot) => {
+    const list: NoteEntry[] = [];
+    snapshot.forEach((d) => {
+      list.push(d.data() as NoteEntry);
+    });
+    list.sort((a, b) => Number(a.isDone) - Number(b.isDone) || b.updatedAt - a.updatedAt);
+    onUpdate(list);
+  });
+}
+
+// Save Note Entry
+export async function saveNoteEntry(userId: string, note: NoteEntry) {
+  const docRef = doc(db, "users", userId, "notes", note.id);
+  await setDoc(docRef, note);
+}
+
+// Delete Note Entry
+export async function deleteNoteEntry(userId: string, noteId: string) {
+  const docRef = doc(db, "users", userId, "notes", noteId);
   await deleteDoc(docRef);
 }

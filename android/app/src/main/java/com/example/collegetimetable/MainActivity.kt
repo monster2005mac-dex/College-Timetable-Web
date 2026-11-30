@@ -42,9 +42,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,12 +85,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
+import com.example.collegetimetable.components.FocusTimerDialog
 import com.example.collegetimetable.components.FullMonthCalendarDialog
 import com.example.collegetimetable.components.ThreeDInteractiveBackground
 import com.example.collegetimetable.components.GlassAuthDialog
 import com.example.collegetimetable.components.GlassBottomBar
 import com.example.collegetimetable.components.GlassClassDialog
 import com.example.collegetimetable.components.NavigationDestination
+import com.example.collegetimetable.components.NoteRepository
+import com.example.collegetimetable.components.NotesDialog
 import com.example.collegetimetable.screens.AttendanceScreen
 import com.example.collegetimetable.screens.ExamsScreen
 import com.example.collegetimetable.screens.ProfileScreen
@@ -128,9 +133,11 @@ fun TimetableApp(
 
     val attendanceRepo = remember { AttendanceRepository(context) }
     val examRepo = remember { ExamRepository(context) }
+    val noteRepo = remember { NoteRepository(context) }
 
     var attendanceRecords by remember { mutableStateOf(attendanceRepo.loadAll()) }
     var exams by remember { mutableStateOf(examRepo.loadAll()) }
+    var notes by remember { mutableStateOf(noteRepo.loadAll()) }
     var isResettingData by remember { mutableStateOf(false) }
 
     val prefs = remember { context.getSharedPreferences("app_settings_prefs", Context.MODE_PRIVATE) }
@@ -203,7 +210,17 @@ fun TimetableApp(
         prefs.edit().putBoolean("week_starts_monday", weekStartsMonday).apply()
     }
 
-    val animatedAccent by animateColorAsState(targetValue = dynamicColors.accent, label = "accent")
+    var selectedAccentTheme by remember {
+        mutableStateOf(prefs.getString("accent_theme", "") ?: "")
+    }
+    var userProfile by remember { mutableStateOf(UserProfile()) }
+
+    LaunchedEffect(selectedAccentTheme) {
+        prefs.edit().putString("accent_theme", selectedAccentTheme).apply()
+    }
+
+    val effectiveAccent = GrimoireAccent.fromKey(selectedAccentTheme)?.color ?: dynamicColors.accent
+    val animatedAccent by animateColorAsState(targetValue = effectiveAccent, label = "accent")
 
     // State & Real-Time Time Ticker
     val hazeState = remember { HazeState() }
@@ -224,9 +241,10 @@ fun TimetableApp(
     var showProfileScreen by rememberSaveable { mutableStateOf(false) }
     var dialogEntry by remember { mutableStateOf<ClassEntry?>(null) }
     var showFullCalendarDialog by remember { mutableStateOf(false) }
+    var showFocusTimerDialog by remember { mutableStateOf(false) }
+    var showNotesDialog by remember { mutableStateOf(false) }
     var showAuthDialog by remember { mutableStateOf(false) }
     var currentUserUid by remember { mutableStateOf(AuthManager.currentUser?.uid) }
-    var userProfile by remember { mutableStateOf(UserProfile()) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     DisposableEffect(Unit) {
@@ -243,10 +261,20 @@ fun TimetableApp(
             userProfile = UserProfile()
             onDispose { }
         } else {
-            val registration = FirestoreSyncManager.subscribeUserProfile { profile ->
+            val profileReg = FirestoreSyncManager.subscribeUserProfile { profile ->
                 userProfile = profile
+                if (profile.accentTheme.isNotBlank()) {
+                    selectedAccentTheme = profile.accentTheme
+                }
             }
-            onDispose { registration?.remove() }
+            val notesReg = FirestoreSyncManager.subscribeNotes { cloudNotes ->
+                notes = cloudNotes
+                noteRepo.saveAll(cloudNotes)
+            }
+            onDispose {
+                profileReg?.remove()
+                notesReg?.remove()
+            }
         }
     }
 
@@ -401,6 +429,44 @@ fun TimetableApp(
                             }
                         }
 
+                        // Focus Timer Button
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.08f))
+                                .border(1.dp, OrbitLine, CircleShape)
+                                .clickable { showFocusTimerDialog = true }
+                                .padding(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Timer,
+                                contentDescription = "Focus Timer",
+                                tint = OrbitForeground,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(6.dp))
+
+                        // Notes & Tasks Button
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.08f))
+                                .border(1.dp, OrbitLine, CircleShape)
+                                .clickable { showNotesDialog = true }
+                                .padding(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Checklist,
+                                contentDescription = "Notes & Tasks",
+                                tint = OrbitForeground,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(6.dp))
+
                         // Full Month Calendar Button
                         Box(
                             modifier = Modifier
@@ -551,7 +617,26 @@ fun TimetableApp(
                                         }
                                     }
                                 },
-                                onOpenFullCalendar = { showFullCalendarDialog = true }
+                                onOpenFullCalendar = { showFullCalendarDialog = true },
+                                onMarkAttendance = { subject, attended ->
+                                    val existing = attendanceRecords[subject] ?: AttendanceRecord(subject = subject)
+                                    val updated = if (attended) {
+                                        existing.copy(attended = existing.attended + 1)
+                                    } else {
+                                        existing.copy(missed = existing.missed + 1)
+                                    }
+                                    val newMap = attendanceRecords.toMutableMap()
+                                    newMap[subject] = updated
+                                    attendanceRecords = newMap
+                                    attendanceRepo.saveAll(newMap)
+                                    FirestoreSyncManager.syncAttendanceToCloud(updated)
+                                    coroutineScope.launch {
+                                        TimetableWidget.refreshAll(context)
+                                        snackbarHostState.showSnackbar(
+                                            if (attended) "Marked $subject attended" else "Marked $subject missed"
+                                        )
+                                    }
+                                }
                             )
                         }
 
@@ -629,6 +714,26 @@ fun TimetableApp(
                                 onOpenAuthClicked = { showAuthDialog = true },
                                 userProfile = userProfile,
                                 onOpenProfileClicked = { showProfileScreen = true },
+                                entries = entries,
+                                selectedAccentTheme = selectedAccentTheme,
+                                onAccentThemeSelected = { themeKey ->
+                                    selectedAccentTheme = themeKey
+                                    if (AuthManager.currentUser != null) {
+                                        FirestoreSyncManager.saveUserProfile(accentTheme = themeKey) {}
+                                    }
+                                },
+                                onImportEntries = { imported ->
+                                    imported.forEach { item ->
+                                        vm.upsert(item)
+                                        FirestoreSyncManager.syncEntriesToCloud(context, item)
+                                        if (remindersEnabled) {
+                                            AlarmScheduler.scheduleReminder(context, item, reminderLeadMinutes, is24Hour)
+                                        }
+                                    }
+                                    coroutineScope.launch {
+                                        TimetableWidget.refreshAll(context)
+                                    }
+                                },
                                 isResettingData = isResettingData,
                                 onResetAllDataClicked = {
                                     if (isResettingData) return@SettingsScreen
@@ -759,6 +864,43 @@ fun TimetableApp(
                 }
             },
             onDismiss = { showAuthDialog = false }
+        )
+    }
+
+    // Focus Timer Dialog
+    if (showFocusTimerDialog) {
+        val uniqueSubjects = entries.map { it.subject }.distinct().filter { it.isNotBlank() }
+        FocusTimerDialog(
+            subjects = uniqueSubjects,
+            accentColor = animatedAccent,
+            hazeState = hazeState,
+            onDismiss = { showFocusTimerDialog = false }
+        )
+    }
+
+    // Notes & Tasks Dialog
+    if (showNotesDialog) {
+        val uniqueSubjects = entries.map { it.subject }.distinct().filter { it.isNotBlank() }
+        NotesDialog(
+            notes = notes,
+            subjects = uniqueSubjects,
+            accentColor = animatedAccent,
+            hazeState = hazeState,
+            onSaveNote = { saved ->
+                val list = notes.toMutableList()
+                val idx = list.indexOfFirst { it.id == saved.id }
+                if (idx >= 0) list[idx] = saved else list.add(0, saved)
+                notes = list
+                noteRepo.saveAll(list)
+                FirestoreSyncManager.saveNoteToCloud(saved)
+            },
+            onDeleteNote = { id ->
+                val list = notes.filterNot { it.id == id }
+                notes = list
+                noteRepo.saveAll(list)
+                FirestoreSyncManager.deleteNoteFromCloud(id)
+            },
+            onDismiss = { showNotesDialog = false }
         )
     }
 

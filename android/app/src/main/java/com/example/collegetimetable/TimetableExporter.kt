@@ -2,13 +2,16 @@ package com.example.collegetimetable
 
 import android.content.Context
 import android.content.Intent
+import android.util.Base64
 import androidx.core.content.FileProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.nio.charset.StandardCharsets
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
+import java.util.UUID
 
 object TimetableExporter {
 
@@ -211,5 +214,68 @@ object TimetableExporter {
         } catch (_: Exception) {
             false
         }
+    }
+
+    fun exportShareCode(entries: List<ClassEntry>): String {
+        val arr = JSONArray()
+        entries.filter { it.dateIso == null && !it.isCancelled }.forEach { e ->
+            arr.put(
+                JSONObject()
+                    .put("subject", e.subject)
+                    .put("room", e.room)
+                    .put("teacher", e.teacher)
+                    .put("day", e.day)
+                    .put("startMin", e.startMin)
+                    .put("endMin", e.endMin)
+                    .put("colorIndex", e.colorIndex)
+            )
+        }
+        val encoded = Base64.encodeToString(
+            arr.toString().toByteArray(StandardCharsets.UTF_8),
+            Base64.NO_WRAP
+        )
+        return "GRIMOIRE1:$encoded"
+    }
+
+    fun importFromCodeOrJson(raw: String): List<ClassEntry> {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return emptyList()
+        val jsonText = if (trimmed.startsWith("GRIMOIRE1:")) {
+            val payload = trimmed.removePrefix("GRIMOIRE1:").trim()
+            String(Base64.decode(payload, Base64.DEFAULT), StandardCharsets.UTF_8)
+        } else {
+            trimmed
+        }
+
+        val arr = if (jsonText.trimStart().startsWith("{")) {
+            JSONObject(jsonText).optJSONArray("schedule") ?: JSONArray()
+        } else {
+            JSONArray(jsonText)
+        }
+
+        val result = mutableListOf<ClassEntry>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val subject = obj.optString("subject", "").trim()
+            if (subject.isEmpty()) continue
+            val day = obj.optInt("day", 1).coerceIn(1, 7)
+            val startMin = obj.optInt("startMin", 540).coerceIn(0, 1439)
+            val endMin = obj.optInt("endMin", startMin + 60).coerceIn(startMin + 5, 1440)
+            result.add(
+                ClassEntry(
+                    id = UUID.randomUUID().toString(),
+                    subject = subject,
+                    room = obj.optString("room", ""),
+                    teacher = obj.optString("teacher", ""),
+                    day = day,
+                    startMin = startMin,
+                    endMin = endMin,
+                    colorIndex = obj.optInt("colorIndex", i % 8),
+                    dateIso = obj.optString("dateIso", "").takeIf { it.isNotBlank() && it != "null" },
+                    isCancelled = obj.optBoolean("isCancelled", false)
+                )
+            )
+        }
+        return result
     }
 }

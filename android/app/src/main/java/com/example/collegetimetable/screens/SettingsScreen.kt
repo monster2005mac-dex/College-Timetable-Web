@@ -51,14 +51,29 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import com.example.collegetimetable.AuthManager
+import com.example.collegetimetable.ClassEntry
 import com.example.collegetimetable.GlassErrorColor
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.GrimoireAccent
 import com.example.collegetimetable.OnGlassErrorColor
+import com.example.collegetimetable.OrbitLine
+import com.example.collegetimetable.TimetableExporter
 import com.example.collegetimetable.UserProfile
 import com.example.collegetimetable.builtinWallpapers
 import coil.compose.AsyncImage
-import androidx.compose.material.icons.filled.Person
 import dev.chrisbanes.haze.HazeState
 
 @Composable
@@ -79,10 +94,19 @@ fun SettingsScreen(
     onOpenAuthClicked: () -> Unit,
     userProfile: UserProfile,
     onOpenProfileClicked: () -> Unit,
+    entries: List<ClassEntry>,
+    selectedAccentTheme: String,
+    onAccentThemeSelected: (String) -> Unit,
+    onImportEntries: (List<ClassEntry>) -> Unit,
     isResettingData: Boolean,
     onResetAllDataClicked: () -> Unit
 ) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     var showResetDialog by remember { mutableStateOf(false) }
+    var showImportDialog by remember { mutableStateOf(false) }
+    var importInput by remember { mutableStateOf("") }
+    var importError by remember { mutableStateOf<String?>(null) }
     val currentUser = AuthManager.currentUser
 
     Column(
@@ -588,6 +612,185 @@ fun SettingsScreen(
             }
         }
 
+        // Synced Accent Theme Card
+        GlassPanel(
+            hazeState = hazeState,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            shadowElevation = 10.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "Synced Accent Theme",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Synced across Grimoire Web and Android.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.72f)
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val options = listOf("" to Color.White) + GrimoireAccent.entries.map { it.key to it.color }
+                    options.forEach { (key, swatch) ->
+                        val label = GrimoireAccent.fromKey(key)?.label ?: "Auto"
+                        val isSelected = selectedAccentTheme == key
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(if (isSelected) swatch.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.06f))
+                                .border(1.dp, if (isSelected) swatch else OrbitLine, CircleShape)
+                                .clickable { onAccentThemeSelected(key) }
+                                .padding(horizontal = 12.dp, vertical = 7.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(swatch)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Timetable Share & Import Card
+        GlassPanel(
+            hazeState = hazeState,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            shadowElevation = 10.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "Timetable Share & Import",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Copy a share code for classmates or import a timetable from JSON / code.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.72f)
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(accentColor.copy(alpha = 0.22f))
+                            .border(1.dp, accentColor.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
+                            .clickable {
+                                val code = TimetableExporter.exportShareCode(entries)
+                                clipboard.setText(AnnotatedString(code))
+                                Toast.makeText(context, "Share code copied!", Toast.LENGTH_SHORT).show()
+                            }
+                            .padding(vertical = 10.dp)
+                    ) {
+                        Icon(Icons.Default.ContentCopy, contentDescription = null, tint = accentColor, modifier = Modifier.size(15.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Copy Code", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color.White.copy(alpha = 0.08f))
+                            .border(1.dp, OrbitLine, RoundedCornerShape(14.dp))
+                            .clickable {
+                                importInput = ""
+                                importError = null
+                                showImportDialog = true
+                            }
+                            .padding(vertical = 10.dp)
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Import", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                    }
+                }
+            }
+        }
+
+        // Open Grimoire Web Companion Card
+        GlassPanel(
+            hazeState = hazeState,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            shadowElevation = 10.dp,
+            onClick = {
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://chronos-monarch.cv/")))
+                }
+            }
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(accentColor.copy(alpha = 0.25f))
+                        .border(1.dp, accentColor, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.OpenInNew,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Open Grimoire Web",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "https://chronos-monarch.cv/",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 11.sp,
+                        color = accentColor
+                    )
+                }
+            }
+        }
+
         // Reset All App Data Card (Red Danger Zone)
         GlassPanel(
             hazeState = hazeState,
@@ -684,6 +887,74 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }, enabled = !isResettingData) {
+                    Text("Cancel", color = Color.White.copy(alpha = 0.7f))
+                }
+            }
+        )
+    }
+
+    if (showImportDialog) {
+        AlertDialog(
+            onDismissRequest = { showImportDialog = false },
+            containerColor = Color(0xFF101517),
+            title = {
+                Text(
+                    text = "Import Timetable",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Paste a GRIMOIRE1:... share code or exported schedule JSON.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.75f)
+                    )
+                    OutlinedTextField(
+                        value = importInput,
+                        onValueChange = {
+                            importInput = it
+                            importError = null
+                        },
+                        label = { Text("Share code or JSON") },
+                        maxLines = 5,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = accentColor,
+                            unfocusedBorderColor = Color.White.copy(alpha = 0.24f),
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    importError?.let { err ->
+                        Text(err, style = MaterialTheme.typography.bodySmall, color = GlassErrorColor)
+                    }
+                }
+            },
+            confirmButton = {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(accentColor)
+                        .clickable {
+                            val parsed = runCatching { TimetableExporter.importFromCodeOrJson(importInput) }.getOrNull()
+                            if (parsed.isNullOrEmpty()) {
+                                importError = "Could not find any valid classes in that code or JSON."
+                            } else {
+                                onImportEntries(parsed)
+                                showImportDialog = false
+                                Toast.makeText(context, "Imported ${parsed.size} classes!", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text("Import", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF10160C))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImportDialog = false }) {
                     Text("Cancel", color = Color.White.copy(alpha = 0.7f))
                 }
             }

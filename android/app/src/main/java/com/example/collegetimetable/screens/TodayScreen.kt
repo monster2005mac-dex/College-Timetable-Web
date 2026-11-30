@@ -72,7 +72,8 @@ fun TodayScreen(
     onAddClassClicked: () -> Unit,
     onClassClicked: (ClassEntry) -> Unit,
     onClassDeleteClicked: (ClassEntry) -> Unit,
-    onOpenFullCalendar: () -> Unit = {}
+    onOpenFullCalendar: () -> Unit = {},
+    onMarkAttendance: (String, Boolean) -> Unit = { _, _ -> }
 ) {
     val coroutineScope = rememberCoroutineScope()
     val todayVal = remember(currentDateTime) { currentDateTime.dayOfWeek.value }
@@ -286,7 +287,9 @@ fun TodayScreen(
                                 hazeState = hazeState,
                                 is24Hour = is24Hour,
                                 onClick = { onClassClicked(entry) },
-                                onDelete = { onClassDeleteClicked(entry) }
+                                onDelete = { onClassDeleteClicked(entry) },
+                                onMarkAttended = { onMarkAttendance(entry.subject, true) },
+                                onMarkMissed = { onMarkAttendance(entry.subject, false) }
                             )
                         }
                     }
