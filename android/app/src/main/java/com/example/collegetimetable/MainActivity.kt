@@ -102,6 +102,7 @@ import com.example.collegetimetable.components.NoteRepository
 import com.example.collegetimetable.components.NotesDialog
 import com.example.collegetimetable.screens.AttendanceScreen
 import com.example.collegetimetable.screens.ExamsScreen
+import com.example.collegetimetable.screens.FrontPageScreen
 import com.example.collegetimetable.screens.ProfileScreen
 import com.example.collegetimetable.screens.SettingsScreen
 import com.example.collegetimetable.screens.TodayScreen
@@ -299,6 +300,7 @@ fun TimetableApp(
 
     var selectedDayVal by rememberSaveable { mutableIntStateOf(todayVal) }
     var currentDestination by rememberSaveable { mutableStateOf(NavigationDestination.TODAY) }
+    var showFrontPage by rememberSaveable { mutableStateOf(true) }
     var showProfileScreen by rememberSaveable { mutableStateOf(false) }
     var dialogEntry by remember { mutableStateOf<ClassEntry?>(null) }
     var showFullCalendarDialog by remember { mutableStateOf(false) }
@@ -434,7 +436,10 @@ fun TimetableApp(
                                 .clip(RoundedCornerShape(11.dp))
                                 .background(OrbitSurfaceBottom)
                                 .border(1.dp, OrbitLine, RoundedCornerShape(11.dp))
-                                .clickable { showProfileScreen = false; currentDestination = NavigationDestination.TODAY },
+                                .clickable {
+                                    showProfileScreen = false
+                                    showFrontPage = true
+                                },
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
@@ -615,6 +620,25 @@ fun TimetableApp(
                             hazeState = hazeState,
                             onBack = { showProfileScreen = false },
                             onOpenAuthClicked = { showAuthDialog = true }
+                        )
+                    }
+                } else if (showFrontPage) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        FrontPageScreen(
+                            entries = entries,
+                            attendanceRecords = attendanceRecords,
+                            exams = exams,
+                            openNotesCount = notes.count { !it.isDone },
+                            currentDateTime = currentDateTime,
+                            biometricLockEnabled = biometricLockEnabled,
+                            accentColor = animatedAccent,
+                            hazeState = hazeState,
+                            onEnterStudio = { dest ->
+                                showFrontPage = false
+                                currentDestination = dest
+                            },
+                            onOpenFocusTimer = { showFocusTimerDialog = true },
+                            onOpenNotes = { showNotesDialog = true }
                         )
                     }
                 } else {
@@ -851,13 +875,14 @@ fun TimetableApp(
                     accentColor = animatedAccent,
                     onDestinationSelected = {
                         showProfileScreen = false
+                        showFrontPage = false
                         currentDestination = it
                     }
                 )
             }
 
             // Floating Action Button (FAB) (Aligned above Bottom Bar & Phone Nav Inset)
-            if (!showProfileScreen && currentDestination == NavigationDestination.TODAY) {
+            if (!showProfileScreen && !showFrontPage && currentDestination == NavigationDestination.TODAY) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)

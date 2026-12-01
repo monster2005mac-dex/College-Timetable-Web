@@ -94,6 +94,28 @@ export default function SiteHeader() {
     </Link>
   );
 
+  if (pathname === "/") {
+    return (
+      <header className="landing-topbar">
+        {BrandBlock}
+        <div className="landing-topbar-links">
+          <Link href="/dashboard" className="nav-link">Workspace</Link>
+          <Link href="/attendance" className="nav-link">Attendance</Link>
+          <Link href="/notes" className="nav-link">Notes</Link>
+          {user ? (
+            <Link href="/dashboard" className="nav-cta">
+              Enter Studio ↗
+            </Link>
+          ) : (
+            <Link href="/login" className="nav-cta">
+              Student sign in ↗
+            </Link>
+          )}
+        </div>
+      </header>
+    );
+  }
+
   return (
     <>
       {/* Mobile / Tablet Sticky Bar */}
@@ -126,7 +148,29 @@ export default function SiteHeader() {
             <div className="studio-nav-label">WORKSPACE</div>
             {navigation.map(({ href, label, icon: Icon }) => {
               const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
-              return (
+              if (pathname === "/") {
+    return (
+      <header className="landing-topbar">
+        {BrandBlock}
+        <div className="landing-topbar-links">
+          <Link href="/dashboard" className="nav-link">Workspace</Link>
+          <Link href="/attendance" className="nav-link">Attendance</Link>
+          <Link href="/notes" className="nav-link">Notes</Link>
+          {user ? (
+            <Link href="/dashboard" className="nav-cta">
+              Enter Studio ↗
+            </Link>
+          ) : (
+            <Link href="/login" className="nav-cta">
+              Student sign in ↗
+            </Link>
+          )}
+        </div>
+      </header>
+    );
+  }
+
+  return (
                 <Link
                   key={href}
                   href={href}

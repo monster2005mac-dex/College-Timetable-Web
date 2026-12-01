@@ -47,6 +47,25 @@ h1, h2, .font-display {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
 }
+.studio-shell:has(.landing-shell) {
+  grid-template-columns: 1fr;
+}
+.landing-topbar {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 20px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.landing-topbar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
 
 .studio-sidebar {
   position: sticky;
