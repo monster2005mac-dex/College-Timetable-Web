@@ -98,20 +98,6 @@ export default function SiteHeader() {
     return (
       <header className="landing-topbar">
         {BrandBlock}
-        <div className="landing-topbar-links">
-          <Link href="/dashboard" className="nav-link">Workspace</Link>
-          <Link href="/attendance" className="nav-link">Attendance</Link>
-          <Link href="/notes" className="nav-link">Notes</Link>
-          {user ? (
-            <Link href="/dashboard" className="nav-cta">
-              Enter Studio ↗
-            </Link>
-          ) : (
-            <Link href="/login" className="nav-cta">
-              Student sign in ↗
-            </Link>
-          )}
-        </div>
       </header>
     );
   }
@@ -152,20 +138,6 @@ export default function SiteHeader() {
     return (
       <header className="landing-topbar">
         {BrandBlock}
-        <div className="landing-topbar-links">
-          <Link href="/dashboard" className="nav-link">Workspace</Link>
-          <Link href="/attendance" className="nav-link">Attendance</Link>
-          <Link href="/notes" className="nav-link">Notes</Link>
-          {user ? (
-            <Link href="/dashboard" className="nav-cta">
-              Enter Studio ↗
-            </Link>
-          ) : (
-            <Link href="/login" className="nav-cta">
-              Student sign in ↗
-            </Link>
-          )}
-        </div>
       </header>
     );
   }
