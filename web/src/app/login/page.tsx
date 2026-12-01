@@ -67,7 +67,7 @@ export default function LoginPage() {
 
         <div className="relative flex items-center justify-center my-4">
           <div className="border-t border-white/20 w-full" />
-          <span className="bg-[#090c0e] px-3 text-xs text-white/50 absolute">OR</span>
+          <span className="bg-[#FFFDF9] px-3 text-xs text-[#6B635B] absolute">OR</span>
         </div>
 
         <form onSubmit={handleEmailAuth} className="space-y-4">
