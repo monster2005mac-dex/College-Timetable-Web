@@ -109,16 +109,17 @@ fun formatLiveSeconds(totalSeconds: Long): String {
     }
 }
 
-/** Calculates current week days, ISO week number, and class indicator dots */
+/** Calculates week days around referenceDate, ISO week number, and class indicator dots */
 fun getWeekInfo(
-    currentDate: LocalDate,
+    referenceDate: LocalDate,
     entries: List<ClassEntry>,
-    weekStartsMonday: Boolean = true
+    weekStartsMonday: Boolean = true,
+    todayDate: LocalDate = LocalDate.now()
 ): WeekInfo {
     val firstDayOfWeek = if (weekStartsMonday) DayOfWeek.MONDAY else DayOfWeek.SUNDAY
     val weekFields = WeekFields.of(firstDayOfWeek, 1)
 
-    val startOfWeek = currentDate.with(weekFields.dayOfWeek(), 1L)
+    val startOfWeek = referenceDate.with(weekFields.dayOfWeek(), 1L)
 
     val days = (0 until 7).map { offset ->
         val date = startOfWeek.plusDays(offset.toLong())
@@ -131,14 +132,14 @@ fun getWeekInfo(
             dayOfWeekValue = dayVal,
             dayLetter = date.dayOfWeek.name.take(3).lowercase().replaceFirstChar { it.uppercase() },
             dateNumber = date.dayOfMonth,
-            isToday = date.isEqual(currentDate),
-            isPast = date.isBefore(currentDate),
+            isToday = date.isEqual(todayDate),
+            isPast = date.isBefore(todayDate),
             classColors = colors
         )
     }
 
-    val monthYearStr = currentDate.format(DateTimeFormatter.ofPattern("MMMM yyyy"))
-    val weekNum = currentDate.get(weekFields.weekOfWeekBasedYear())
+    val monthYearStr = referenceDate.format(DateTimeFormatter.ofPattern("MMMM yyyy"))
+    val weekNum = referenceDate.get(weekFields.weekOfWeekBasedYear())
     val weekLabel = "Week $weekNum"
 
     return WeekInfo(
@@ -151,11 +152,11 @@ fun getWeekInfo(
 /** Evaluates precision real-time class progress & countdown status relative to current LocalDateTime */
 fun getClassProgressStatus(
     entry: ClassEntry,
-    selectedDayVal: Int,
-    todayVal: Int,
+    selectedDate: LocalDate,
+    todayDate: LocalDate,
     currentDateTime: LocalDateTime
 ): ClassProgressStatus {
-    if (selectedDayVal != todayVal) return ClassProgressStatus.OtherDay
+    if (!selectedDate.isEqual(todayDate)) return ClassProgressStatus.OtherDay
 
     val nowMin = currentDateTime.hour * 60 + currentDateTime.minute
     val currentSecInMin = currentDateTime.second

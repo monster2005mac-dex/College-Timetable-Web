@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Today
+import java.time.LocalDate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,12 +48,12 @@ import dev.chrisbanes.haze.HazeState
 @Composable
 fun CurrentWeekStrip(
     weekInfo: WeekInfo,
-    selectedDayVal: Int,
+    selectedDate: LocalDate,
     accentColor: Color,
     hazeState: HazeState,
     todayCompletedCount: Int,
     todayTotalCount: Int,
-    onDaySelected: (Int) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
     onJumpToToday: () -> Unit,
     onOpenFullCalendar: () -> Unit = {}
 ) {
@@ -67,31 +70,51 @@ fun CurrentWeekStrip(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable(onClick = onOpenFullCalendar)
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Default.CalendarMonth,
-                    contentDescription = "Full Calendar",
-                    tint = accentColor,
-                    modifier = Modifier.size(16.dp)
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = "Previous Week",
+                    tint = OrbitForeground.copy(alpha = 0.8f),
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .clickable { onDateSelected(selectedDate.minusWeeks(1)) }
                 )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "${weekInfo.monthYearLabel} • ${weekInfo.weekNumberLabel} ✨",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = OrbitForeground.copy(alpha = 0.9f),
-                    letterSpacing = 0.5.sp
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(onClick = onOpenFullCalendar)
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CalendarMonth,
+                        contentDescription = "Full Calendar",
+                        tint = accentColor,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "${weekInfo.monthYearLabel} • ${weekInfo.weekNumberLabel}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = OrbitForeground.copy(alpha = 0.9f),
+                        letterSpacing = 0.5.sp
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Next Week",
+                    tint = OrbitForeground.copy(alpha = 0.8f),
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .clickable { onDateSelected(selectedDate.plusWeeks(1)) }
                 )
             }
 
             // "Jump to Today" Button
-            val isTodaySelected = weekInfo.days.any { it.isToday && it.dayOfWeekValue == selectedDayVal }
+            val isTodaySelected = weekInfo.days.any { it.isToday && selectedDate.isEqual(it.date) }
             AnimatedVisibility(
                 visible = !isTodaySelected,
                 enter = fadeIn(),
@@ -139,7 +162,7 @@ fun CurrentWeekStrip(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 weekInfo.days.forEach { dayInfo ->
-                    val isSelected = selectedDayVal == dayInfo.dayOfWeekValue
+                    val isSelected = selectedDate.isEqual(dayInfo.date)
 
                     val itemBg by animateColorAsState(
                         targetValue = if (isSelected) accentColor.copy(alpha = 0.35f) else Color.Transparent,
@@ -165,7 +188,7 @@ fun CurrentWeekStrip(
                             .clip(RoundedCornerShape(16.dp))
                             .background(itemBg)
                             .border(1.dp, itemBorder, RoundedCornerShape(16.dp))
-                            .clickable { onDaySelected(dayInfo.dayOfWeekValue) }
+                            .clickable { onDateSelected(dayInfo.date) }
                             .padding(vertical = 8.dp)
                     ) {
                         // Day letter ("Mon")

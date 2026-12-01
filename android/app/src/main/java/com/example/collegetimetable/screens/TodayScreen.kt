@@ -1,5 +1,6 @@
 package com.example.collegetimetable.screens
 
+import java.time.LocalDate
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -67,15 +68,15 @@ import java.time.LocalDateTime
 fun TodayScreen(
     entries: List<ClassEntry>,
     weekInfo: WeekInfo,
-    selectedDayVal: Int,
+    selectedDate: LocalDate,
     currentDateTime: LocalDateTime,
     accentColor: Color,
     hazeState: HazeState,
     is24Hour: Boolean = false,
-    onDaySelected: (Int) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
     onAddClassClicked: () -> Unit,
     onClassClicked: (ClassEntry) -> Unit,
-    onClassDeleteClicked: (ClassEntry) -> Unit,
+    onClassDeleteClicked: (ClassEntry, LocalDate) -> Unit,
     onOpenFullCalendar: () -> Unit = {},
     onMarkAttendance: (String, Boolean) -> Unit = { _, _ -> },
     overallAttendancePct: Float = 100f,
@@ -84,52 +85,54 @@ fun TodayScreen(
     onOpenNotes: () -> Unit = {}
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val todayVal = remember(currentDateTime) { currentDateTime.dayOfWeek.value }
+    val todayDate = remember(currentDateTime) { currentDateTime.toLocalDate() }
     val nowMin = remember(currentDateTime) { currentDateTime.hour * 60 + currentDateTime.minute }
 
     val pagerState = rememberPagerState(
-        initialPage = (selectedDayVal - 1).coerceIn(0, 6),
+        initialPage = weekInfo.days.indexOfFirst { it.date.isEqual(selectedDate) }.coerceIn(0, 6),
         pageCount = { 7 }
     )
 
-    // Sync Pager Settled State to Selected Day without jitter during gesture
-    LaunchedEffect(pagerState) {
+    // Sync Pager Settled State to Selected Date without jitter during gesture
+    LaunchedEffect(pagerState, weekInfo) {
         snapshotFlow { pagerState.settledPage }.collectLatest { page ->
-            val newDay = page + 1
-            if (newDay != selectedDayVal) {
-                onDaySelected(newDay)
+            val pageDate = weekInfo.days.getOrNull(page)?.date
+            if (pageDate != null && !pageDate.isEqual(selectedDate)) {
+                onDateSelected(pageDate)
             }
         }
     }
 
-    // Sync Selected Day changes from Strip/Calendar to Pager
-    LaunchedEffect(selectedDayVal) {
-        val targetPage = selectedDayVal - 1
-        if (pagerState.settledPage != targetPage && !pagerState.isScrollInProgress) {
+    // Sync Selected Date changes from Strip/Calendar to Pager
+    LaunchedEffect(selectedDate, weekInfo) {
+        val targetPage = weekInfo.days.indexOfFirst { it.date.isEqual(selectedDate) }
+        if (targetPage in 0..6 && pagerState.settledPage != targetPage && !pagerState.isScrollInProgress) {
             pagerState.animateScrollToPage(targetPage)
         }
     }
 
-    val todayEntries = entriesForDate(entries, currentDateTime.toLocalDate())
+    val todayEntries = entriesForDate(entries, todayDate)
     val todayCompletedCount = todayEntries.count { nowMin >= it.endMin }
 
     Column(modifier = Modifier.fillMaxSize()) {
         CurrentWeekStrip(
             weekInfo = weekInfo,
-            selectedDayVal = selectedDayVal,
+            selectedDate = selectedDate,
             accentColor = accentColor,
             hazeState = hazeState,
             todayCompletedCount = todayCompletedCount,
             todayTotalCount = todayEntries.size,
-            onDaySelected = { day ->
-                coroutineScope.launch {
-                    pagerState.animateScrollToPage(day - 1)
+            onDateSelected = { date ->
+                onDateSelected(date)
+                val targetPage = weekInfo.days.indexOfFirst { it.date.isEqual(date) }
+                if (targetPage in 0..6) {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(targetPage)
+                    }
                 }
             },
             onJumpToToday = {
-                coroutineScope.launch {
-                    pagerState.animateScrollToPage(todayVal - 1)
-                }
+                onDateSelected(todayDate)
             },
             onOpenFullCalendar = onOpenFullCalendar
         )
@@ -138,11 +141,9 @@ fun TodayScreen(
             state = pagerState,
             modifier = Modifier.weight(1f)
         ) { pageIndex ->
-            val dayVal = pageIndex + 1
-            val monday = currentDateTime.toLocalDate().minusDays((currentDateTime.dayOfWeek.value - 1).toLong())
-            val pageDate = monday.plusDays((dayVal - 1).toLong())
+            val pageDate = weekInfo.days.getOrNull(pageIndex)?.date ?: selectedDate
             val dayEntries = entriesForDate(entries, pageDate)
-            val isSelectedToday = dayVal == todayVal
+            val isSelectedToday = pageDate.isEqual(todayDate)
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -304,7 +305,7 @@ fun TodayScreen(
                                     Spacer(modifier = Modifier.height(16.dp))
 
                                     Text(
-                                        text = "No classes on ${dayNames[dayVal - 1]}",
+                                        text = "No classes on ${dayNames[pageDate.dayOfWeek.value - 1]}",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         textAlign = TextAlign.Center
@@ -352,8 +353,8 @@ fun TodayScreen(
                     itemsIndexed(dayEntries, key = { _, item -> item.id }) { index, entry ->
                         val progressStatus = getClassProgressStatus(
                             entry = entry,
-                            selectedDayVal = dayVal,
-                            todayVal = todayVal,
+                            selectedDate = pageDate,
+                            todayDate = todayDate,
                             currentDateTime = currentDateTime
                         )
 
@@ -367,7 +368,7 @@ fun TodayScreen(
                                 hazeState = hazeState,
                                 is24Hour = is24Hour,
                                 onClick = { onClassClicked(entry) },
-                                onDelete = { onClassDeleteClicked(entry) },
+                                onDelete = { onClassDeleteClicked(entry, pageDate) },
                                 onMarkAttended = { onMarkAttendance(entry.subject, true) },
                                 onMarkMissed = { onMarkAttendance(entry.subject, false) }
                             )

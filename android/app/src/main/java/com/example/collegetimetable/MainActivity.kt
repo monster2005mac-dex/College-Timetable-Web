@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import java.time.LocalDate
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -288,7 +289,7 @@ fun TimetableApp(
     val hazeState = remember { HazeState() }
     val entries by vm.entries.collectAsStateWithLifecycle()
     val currentDateTime by rememberCurrentDateTime()
-    val todayVal = remember(currentDateTime) { currentDateTime.dayOfWeek.value }
+    val todayDate = remember(currentDateTime) { currentDateTime.toLocalDate() }
 
     // Schedule Alarms whenever entries or reminder settings update
     LaunchedEffect(entries, remindersEnabled, reminderLeadMinutes, is24Hour) {
@@ -298,7 +299,10 @@ fun TimetableApp(
         TimetableWidget.refreshAll(context)
     }
 
-    var selectedDayVal by rememberSaveable { mutableIntStateOf(todayVal) }
+    var selectedDateIso by rememberSaveable { mutableStateOf(todayDate.toString()) }
+    val selectedDate = remember(selectedDateIso) {
+        runCatching { java.time.LocalDate.parse(selectedDateIso) }.getOrDefault(todayDate)
+    }
     var currentDestination by rememberSaveable { mutableStateOf(NavigationDestination.TODAY) }
     var showFrontPage by rememberSaveable { mutableStateOf(true) }
     var showProfileScreen by rememberSaveable { mutableStateOf(false) }
@@ -352,7 +356,8 @@ fun TimetableApp(
                 currentDestination = NavigationDestination.TODAY
                 dialogEntry = ClassEntry(
                     subject = "", room = "", teacher = "",
-                    day = selectedDayVal, startMin = 9 * 60, endMin = 10 * 60, colorIndex = 0
+                    day = selectedDate.dayOfWeek.value, startMin = 9 * 60, endMin = 10 * 60, colorIndex = 0,
+                    dateIso = selectedDate.toString()
                 )
             }
             "com.example.collegetimetable.OPEN_ATTENDANCE" -> {
@@ -364,8 +369,8 @@ fun TimetableApp(
         }
     }
 
-    val weekInfo = remember(currentDateTime, entries, weekStartsMonday) {
-        getWeekInfo(currentDateTime.toLocalDate(), entries, weekStartsMonday)
+    val weekInfo = remember(selectedDate, entries, weekStartsMonday, todayDate) {
+        getWeekInfo(selectedDate, entries, weekStartsMonday, todayDate = todayDate)
     }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -653,37 +658,69 @@ fun TimetableApp(
                             TodayScreen(
                                 entries = entries,
                                 weekInfo = weekInfo,
-                                selectedDayVal = selectedDayVal,
+                                selectedDate = selectedDate,
                                 currentDateTime = currentDateTime,
                                 accentColor = animatedAccent,
                                 hazeState = hazeState,
                                 is24Hour = is24Hour,
-                                onDaySelected = { selectedDayVal = it },
+                                onDateSelected = { selectedDateIso = it.toString() },
                                 onAddClassClicked = {
                                     dialogEntry = ClassEntry(
                                         subject = "", room = "", teacher = "",
-                                        day = selectedDayVal, startMin = 9 * 60, endMin = 10 * 60, colorIndex = 0
+                                        day = selectedDate.dayOfWeek.value, startMin = 9 * 60, endMin = 10 * 60, colorIndex = 0,
+                                        dateIso = selectedDate.toString()
                                     )
                                 },
                                 onClassClicked = { dialogEntry = it },
-                                onClassDeleteClicked = { entry ->
-                                    vm.delete(entry.id)
-                                    FirestoreSyncManager.deleteEntryFromCloud(entry.id)
-                                    AlarmScheduler.cancelReminder(context, entry.id)
-                                    coroutineScope.launch {
-                                        TimetableWidget.refreshAll(context)
-                                        val result = snackbarHostState.showSnackbar(
-                                            message = "Deleted ${entry.subject}",
-                                            actionLabel = "UNDO",
-                                            duration = SnackbarDuration.Short
+                                onClassDeleteClicked = { entry, pageDate ->
+                                    if (entry.dateIso == null) {
+                                        val cancelledOverride = ClassEntry(
+                                            id = "occ_${pageDate}_${entry.id}",
+                                            subject = entry.subject,
+                                            room = entry.room,
+                                            teacher = entry.teacher,
+                                            day = pageDate.dayOfWeek.value,
+                                            startMin = entry.startMin,
+                                            endMin = entry.endMin,
+                                            colorIndex = entry.colorIndex,
+                                            dateIso = pageDate.toString(),
+                                            overrideOfId = entry.id,
+                                            isCancelled = true
                                         )
-                                        if (result == SnackbarResult.ActionPerformed) {
-                                            vm.upsert(entry)
-                                            FirestoreSyncManager.syncEntriesToCloud(context, entry)
-                                            if (remindersEnabled) {
-                                                AlarmScheduler.scheduleReminder(context, entry, reminderLeadMinutes, is24Hour)
-                                            }
+                                        vm.upsert(cancelledOverride)
+                                        FirestoreSyncManager.syncEntriesToCloud(context, cancelledOverride)
+                                        coroutineScope.launch {
                                             TimetableWidget.refreshAll(context)
+                                            val result = snackbarHostState.showSnackbar(
+                                                message = "Removed ${entry.subject} on $pageDate",
+                                                actionLabel = "UNDO",
+                                                duration = SnackbarDuration.Short
+                                            )
+                                            if (result == SnackbarResult.ActionPerformed) {
+                                                vm.delete(cancelledOverride.id)
+                                                FirestoreSyncManager.deleteEntryFromCloud(cancelledOverride.id)
+                                                TimetableWidget.refreshAll(context)
+                                            }
+                                        }
+                                    } else {
+                                        vm.delete(entry.id)
+                                        FirestoreSyncManager.deleteEntryFromCloud(entry.id)
+                                        AlarmScheduler.cancelReminder(context, entry.id)
+                                        coroutineScope.launch {
+                                            TimetableWidget.refreshAll(context)
+                                            val result = snackbarHostState.showSnackbar(
+                                                message = "Deleted ${entry.subject}",
+                                                actionLabel = "UNDO",
+                                                duration = SnackbarDuration.Short
+                                            )
+                                            if (result == SnackbarResult.ActionPerformed) {
+                                                vm.upsert(entry)
+                                                FirestoreSyncManager.syncEntriesToCloud(context, entry)
+                                                if (remindersEnabled) {
+                                                    AlarmScheduler.scheduleReminder(context, entry, reminderLeadMinutes, is24Hour)
+                                                }
+                                                TimetableWidget.refreshAll(context)
+                                            }
                                         }
                                     }
                                 },
@@ -898,7 +935,8 @@ fun TimetableApp(
                         onClick = {
                             dialogEntry = ClassEntry(
                                 subject = "", room = "", teacher = "",
-                                day = selectedDayVal, startMin = 9 * 60, endMin = 10 * 60, colorIndex = 0
+                                day = selectedDate.dayOfWeek.value, startMin = 9 * 60, endMin = 10 * 60, colorIndex = 0,
+                                dateIso = selectedDate.toString()
                             )
                         }
                     ) {
@@ -1078,14 +1116,14 @@ fun TimetableApp(
     // Full Month Interactive Calendar Dialog
     if (showFullCalendarDialog) {
         FullMonthCalendarDialog(
-            initialDate = currentDateTime.toLocalDate(),
+            initialDate = selectedDate,
             entries = entries,
             exams = exams,
             accentColor = animatedAccent,
             hazeState = hazeState,
             is24Hour = is24Hour,
             onDateSelected = { date ->
-                selectedDayVal = date.dayOfWeek.value
+                selectedDateIso = date.toString()
             },
             onDismiss = { showFullCalendarDialog = false }
         )

@@ -120,7 +120,12 @@ fun GlassClassDialog(
         }
     }
 
-    // Multi-Day / Repeat selection (set of days e.g. 1..7)
+    val targetDateIso = remember(entry.dateIso, entry.day) {
+        entry.dateIso ?: java.time.LocalDate.now().toString()
+    }
+    var repeatWeekly by remember { mutableStateOf(!isNew && entry.dateIso == null) }
+
+    // Multi-Day / Repeat selection (set of days e.g. 1..7) when repeatWeekly is enabled
     var selectedDays by remember { mutableStateOf(setOf(entry.day)) }
 
     var start by remember { mutableIntStateOf(entry.startMin) }
@@ -283,22 +288,20 @@ fun GlassClassDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Schedule Day(s)",
+                        text = if (repeatWeekly) "Repeat Day(s)" else "Scheduled Date",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         color = OrbitForeground.copy(alpha = 0.8f)
                     )
 
-                    // "Repeat Everyday" Toggle Chip
-                    val isEveryday = selectedDays.size == 7
                     Box(
                         modifier = Modifier
                             .clip(GlassPillShape)
-                            .background(if (isEveryday) accentColor else OrbitForeground.copy(alpha = 0.12f))
-                            .border(1.dp, if (isEveryday) OrbitForeground else OrbitForeground.copy(alpha = 0.25f), GlassPillShape)
+                            .background(if (repeatWeekly) accentColor else OrbitForeground.copy(alpha = 0.12f))
+                            .border(1.dp, if (repeatWeekly) OrbitForeground else OrbitForeground.copy(alpha = 0.25f), GlassPillShape)
                             .clickable {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                selectedDays = if (isEveryday) setOf(entry.day) else (1..7).toSet()
+                                repeatWeekly = !repeatWeekly
                             }
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
@@ -311,7 +314,7 @@ fun GlassClassDialog(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Repeat Everyday ⚡",
+                                text = if (repeatWeekly) "Repeat Weekly ✓" else "Repeat Weekly",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = OrbitForeground
@@ -320,39 +323,98 @@ fun GlassClassDialog(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    dayShort.forEachIndexed { i, label ->
-                        val dayNum = i + 1
-                        val isSelected = selectedDays.contains(dayNum)
-
+                if (!repeatWeekly) {
+                    val parsedDate = remember(targetDateIso) {
+                        runCatching { java.time.LocalDate.parse(targetDateIso) }.getOrNull()
+                    }
+                    val dateDisplay = parsedDate?.format(
+                        java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d, yyyy")
+                    ) ?: targetDateIso
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(accentColor.copy(alpha = 0.14f))
+                            .border(1.dp, accentColor.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = "Only on $dateDisplay",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = OrbitForeground
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        // "Repeat Everyday" Toggle Chip
+                        val isEveryday = selectedDays.size == 7
                         Box(
                             modifier = Modifier
                                 .clip(GlassPillShape)
-                                .background(if (isSelected) accentColor else OrbitForeground.copy(alpha = 0.1f))
-                                .border(
-                                    1.dp,
-                                    if (isSelected) OrbitForeground else OrbitForeground.copy(alpha = 0.2f),
-                                    GlassPillShape
-                                )
+                                .background(if (isEveryday) accentColor else OrbitForeground.copy(alpha = 0.12f))
+                                .border(1.dp, if (isEveryday) OrbitForeground else OrbitForeground.copy(alpha = 0.25f), GlassPillShape)
                                 .clickable {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    selectedDays = if (isSelected) {
-                                        if (selectedDays.size > 1) selectedDays - dayNum else selectedDays
-                                    } else {
-                                        selectedDays + dayNum
-                                    }
+                                    selectedDays = if (isEveryday) setOf(entry.day) else (1..7).toSet()
                                 }
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = OrbitForeground
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Repeat,
+                                    contentDescription = null,
+                                    tint = OrbitForeground,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Repeat Everyday ⚡",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OrbitForeground
+                                )
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        dayShort.forEachIndexed { i, label ->
+                            val dayNum = i + 1
+                            val isSelected = selectedDays.contains(dayNum)
+
+                            Box(
+                                modifier = Modifier
+                                    .clip(GlassPillShape)
+                                    .background(if (isSelected) accentColor else OrbitForeground.copy(alpha = 0.1f))
+                                    .border(
+                                        1.dp,
+                                        if (isSelected) OrbitForeground else OrbitForeground.copy(alpha = 0.2f),
+                                        GlassPillShape
+                                    )
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        selectedDays = if (isSelected) {
+                                            if (selectedDays.size > 1) selectedDays - dayNum else selectedDays
+                                        } else {
+                                            selectedDays + dayNum
+                                        }
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    color = OrbitForeground
+                                )
+                            }
                         }
                     }
                 }
@@ -471,17 +533,41 @@ fun GlassClassDialog(
                                     } else if (end <= start) {
                                         error = "End time must be after start time"
                                     } else {
-                                        val candidateEntries = selectedDays.map { dayVal ->
-                                            entry.copy(
-                                                id = if (isNew || dayVal != entry.day) java.util.UUID.randomUUID().toString() else entry.id,
-                                                subject = trimmedSubject,
-                                                room = room.trim(),
-                                                teacher = teacher.trim(),
-                                                day = dayVal,
-                                                startMin = start,
-                                                endMin = end,
-                                                colorIndex = color
+                                        val candidateEntries = if (!repeatWeekly) {
+                                            val parsedDay = runCatching {
+                                                java.time.LocalDate.parse(targetDateIso).dayOfWeek.value
+                                            }.getOrDefault(entry.day)
+                                            listOf(
+                                                entry.copy(
+                                                    id = if (isNew) java.util.UUID.randomUUID().toString() else entry.id,
+                                                    subject = trimmedSubject,
+                                                    room = room.trim(),
+                                                    teacher = teacher.trim(),
+                                                    day = parsedDay,
+                                                    startMin = start,
+                                                    endMin = end,
+                                                    colorIndex = color,
+                                                    dateIso = targetDateIso,
+                                                    overrideOfId = null,
+                                                    isCancelled = false
+                                                )
                                             )
+                                        } else {
+                                            selectedDays.map { dayVal ->
+                                                entry.copy(
+                                                    id = if (isNew || dayVal != entry.day) java.util.UUID.randomUUID().toString() else entry.id,
+                                                    subject = trimmedSubject,
+                                                    room = room.trim(),
+                                                    teacher = teacher.trim(),
+                                                    day = dayVal,
+                                                    startMin = start,
+                                                    endMin = end,
+                                                    colorIndex = color,
+                                                    dateIso = null,
+                                                    overrideOfId = null,
+                                                    isCancelled = false
+                                                )
+                                            }
                                         }
 
                                         var clash: ClassEntry? = null
