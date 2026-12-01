@@ -6,20 +6,22 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,21 +32,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.collegetimetable.GlassPanel
 import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitLine
 import com.example.collegetimetable.OrbitMuted
+import com.example.collegetimetable.OrbitSurfaceTop
 import dev.chrisbanes.haze.HazeState
 
 enum class NavigationDestination(val label: String, val icon: ImageVector) {
-    TODAY("Day", Icons.Default.Today),
+    TODAY("Studio", Icons.Default.Today),
     WEEK("Week", Icons.Default.GridView),
-    ATTENDANCE("Attendance", Icons.Default.CheckCircle),
-    EXAMS("Exams", Icons.Default.Assignment),
+    ATTENDANCE("Bunks", Icons.Default.CheckCircle),
+    EXAMS("Exams", Icons.AutoMirrored.Filled.Assignment),
     SETTINGS("Settings", Icons.Default.Settings)
 }
 
@@ -57,70 +60,62 @@ fun GlassBottomBar(
 ) {
     val haptic = LocalHapticFeedback.current
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .background(OrbitSurfaceTop.copy(alpha = 0.96f))
     ) {
-        GlassPanel(
-            hazeState = hazeState,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            shadowElevation = 16.dp,
-            glassAlphaTop = 0.92f,
-            glassAlphaBottom = 0.86f
+        HorizontalDivider(color = OrbitLine, thickness = 1.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                NavigationDestination.entries.forEach { destination ->
-                    val isSelected = currentDestination == destination
+            NavigationDestination.entries.forEach { destination ->
+                val isSelected = currentDestination == destination
 
-                    val itemBg by animateColorAsState(
-                        targetValue = if (isSelected) accentColor.copy(alpha = 0.14f) else Color.Transparent,
-                        label = "nav_item_bg"
-                    )
+                val tintColor by animateColorAsState(
+                    targetValue = if (isSelected) accentColor else OrbitMuted,
+                    label = "nav_item_tint"
+                )
 
-                    val itemBorder by animateColorAsState(
-                        targetValue = if (isSelected) accentColor.copy(alpha = 0.4f) else Color.Transparent,
-                        label = "nav_item_border"
-                    )
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(itemBg)
-                            .border(1.dp, itemBorder, CircleShape)
-                            .clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onDestinationSelected(destination)
-                            }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                    ) {
-                        Icon(
-                            imageVector = destination.icon,
-                            contentDescription = destination.label,
-                            tint = if (isSelected) accentColor else OrbitMuted,
-                            modifier = Modifier.size(18.dp)
-                        )
-
-                        if (isSelected) {
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(
-                                text = destination.label,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = OrbitForeground
-                            )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (isSelected) accentColor.copy(alpha = 0.12f) else Color.Transparent)
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onDestinationSelected(destination)
                         }
-                    }
+                        .padding(vertical = 6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(24.dp)
+                            .height(2.5.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(if (isSelected) accentColor else Color.Transparent)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Icon(
+                        imageVector = destination.icon,
+                        contentDescription = destination.label,
+                        tint = tintColor,
+                        modifier = Modifier.size(19.dp)
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = destination.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isSelected) OrbitForeground else OrbitMuted
+                    )
                 }
             }
         }

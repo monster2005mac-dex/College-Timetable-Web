@@ -682,7 +682,15 @@ fun TimetableApp(
                                             if (attended) "Marked $subject attended" else "Marked $subject missed"
                                         )
                                     }
-                                }
+                                },
+                                overallAttendancePct = run {
+                                    val totalAtt = attendanceRecords.values.sumOf { it.attended }
+                                    val totalCond = attendanceRecords.values.sumOf { it.totalConducted }
+                                    if (totalCond == 0) 100f else (totalAtt.toFloat() / totalCond.toFloat()) * 100f
+                                },
+                                openNotesCount = notes.count { !it.isDone },
+                                onOpenFocusTimer = { showFocusTimerDialog = true },
+                                onOpenNotes = { showNotesDialog = true }
                             )
                         }
 

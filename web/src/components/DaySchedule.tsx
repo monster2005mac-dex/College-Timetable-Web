@@ -5,9 +5,10 @@ import type { FormEvent } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import type { User } from "firebase/auth";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, LogOut, Pause, Pencil, Play, Plus, RotateCcw, Timer, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, CheckSquare, Clock3, GraduationCap, LogOut, Pause, Pencil, Play, Plus, RotateCcw, Timer, Trash2, X } from "lucide-react";
 import { auth } from "@/lib/firebase";
-import { AttendanceRecord, ClassEntry, deleteEntry, saveAttendanceRecord, saveEntry, subscribeAttendance, subscribeEntries } from "@/lib/firestore";
+import { AttendanceRecord, ClassEntry, ExamEntry, NoteEntry, deleteEntry, saveAttendanceRecord, saveEntry, subscribeAttendance, subscribeEntries, subscribeExams, subscribeNotes } from "@/lib/firestore";
 import { formatMinutes } from "@/lib/useCurrentTime";
 import EventProgressBar from "@/components/EventProgressBar";
 
@@ -49,6 +50,8 @@ export default function DaySchedule() {
   const [authReady, setAuthReady] = useState(false);
   const [entries, setEntries] = useState<ClassEntry[]>([]);
   const [attendance, setAttendance] = useState<Record<string, AttendanceRecord>>({});
+  const [exams, setExams] = useState<ExamEntry[]>([]);
+  const [notes, setNotes] = useState<NoteEntry[]>([]);
   const [attendanceToast, setAttendanceToast] = useState("");
   const [focusMins, setFocusMins] = useState(25);
   const [focusSecLeft, setFocusSecLeft] = useState(25 * 60);
@@ -81,9 +84,13 @@ export default function DaySchedule() {
     if (!user) return;
     const unsubEntries = subscribeEntries(user.uid, setEntries);
     const unsubAttendance = subscribeAttendance(user.uid, setAttendance);
+    const unsubExams = subscribeExams(user.uid, setExams);
+    const unsubNotes = subscribeNotes(user.uid, setNotes);
     return () => {
       unsubEntries();
       unsubAttendance();
+      unsubExams();
+      unsubNotes();
     };
   }, [user]);
 
@@ -274,94 +281,151 @@ export default function DaySchedule() {
         </div>
       </section>
 
-      <section className="glass-panel p-4 flex flex-wrap items-center justify-between gap-3" aria-label="Focus timer">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)]"><Timer size={15} /> FOCUS TIMER</span>
-          <span className="font-mono text-lg font-extrabold text-white">
-            {String(Math.floor(focusSecLeft / 60)).padStart(2, "0")}:{String(focusSecLeft % 60).padStart(2, "0")}
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {[25, 15, 5].map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => { setFocusRunning(false); setFocusMins(m); setFocusSecLeft(m * 60); }}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${focusMins === m ? "bg-[var(--accent)] text-[#FFFDF9]" : "bg-white/10 text-white/75"}`}
-            >
-              {m}m
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setFocusRunning((v) => !v)}
-            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--accent)]/20 border border-[var(--accent)]/40 text-xs font-bold text-[var(--accent)]"
-          >
-            {focusRunning ? <><Pause size={13} /> Pause</> : <><Play size={13} /> Start</>}
-          </button>
-          <button
-            type="button"
-            aria-label="Reset focus timer"
-            onClick={() => { setFocusRunning(false); setFocusSecLeft(focusMins * 60); }}
-            className="p-1.5 rounded-full bg-white/10 text-white/75 hover:text-white"
-          >
-            <RotateCcw size={13} />
-          </button>
-        </div>
-      </section>
-
       {attendanceToast && (
-        <div className="rounded-xl border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-4 py-2.5 text-xs font-bold text-[#2E6F4E]" role="status">
+        <div className="rounded-xl border border-[#34D399]/35 bg-[#34D399]/10 px-4 py-2.5 text-xs font-bold text-[#34D399]" role="status">
           {attendanceToast}
         </div>
       )}
 
-      <section className="glass-panel dated-day-panel" aria-live="polite">
-        <div className="dated-day-header">
-          <div>
-            <div className="eyebrow"><span className="live-dot" /> SELECTED DATE</div>
-            <h2>{selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</h2>
-            <p>{selectedEntries.length} scheduled {selectedEntries.length === 1 ? "class" : "classes"} · edits apply to this day only</p>
+      <div className="bento-workspace">
+        <section className="glass-panel dated-day-panel min-w-0" aria-live="polite">
+          <div className="dated-day-header">
+            <div>
+              <div className="eyebrow"><span className="live-dot" /> TODAY&apos;S AGENDA</div>
+              <h2>{selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</h2>
+              <p>{selectedEntries.length} scheduled {selectedEntries.length === 1 ? "class" : "classes"} · edits apply to this day only</p>
+            </div>
+            <button type="button" className="week-add-button" onClick={() => openEditor()}><Plus size={15} /> Add slot</button>
           </div>
-          <button type="button" className="week-add-button" onClick={() => openEditor()}><Plus size={15} /> Add to this day</button>
-        </div>
 
-        {actionError && <p className="week-form-error" role="alert">{actionError}</p>}
-        {selectedEntries.length === 0 ? (
-          <div className="dated-week-empty"><CalendarDays size={22} /><p>No classes for this date yet.</p><button type="button" onClick={() => openEditor()}>Add a class or activity</button></div>
-        ) : (
-          <div className="dated-class-list">
-            {selectedEntries.map((entry) => {
-              const isOverride = Boolean(entry.overrideOfId);
-              const isOneOff = Boolean(entry.dateIso && !entry.overrideOfId);
-              const isWorking = workingEntryId === entry.id;
-              return (
-                <article className={`dated-class-card ${entry.isCancelled ? "is-cancelled" : ""}`} key={entry.id}>
-                  <div className="dated-class-time"><Clock3 size={14} /><span>{formatMinutes(entry.startMin)} – {formatMinutes(entry.endMin)}</span></div>
-                  <div className="dated-class-info">
-                    <h3>{entry.subject}</h3>
-                    <p>{entry.isCancelled ? "This weekly class is hidden on this date" : [entry.room && `Room ${entry.room}`, entry.teacher].filter(Boolean).join(" · ") || "Class on your schedule"}</p>
-                    {!entry.isCancelled && <EventProgressBar subject={entry.subject} eventDate={selectedKey} startMin={entry.startMin} endMin={entry.endMin} />}
+          {actionError && <p className="week-form-error" role="alert">{actionError}</p>}
+          {selectedEntries.length === 0 ? (
+            <div className="dated-week-empty"><CalendarDays size={22} /><p>No classes for this date yet.</p><button type="button" onClick={() => openEditor()}>Add a class or activity</button></div>
+          ) : (
+            <div className="dated-class-list">
+              {selectedEntries.map((entry) => {
+                const isOverride = Boolean(entry.overrideOfId);
+                const isOneOff = Boolean(entry.dateIso && !entry.overrideOfId);
+                const isWorking = workingEntryId === entry.id;
+                return (
+                  <article className={`dated-class-card ${entry.isCancelled ? "is-cancelled" : ""}`} key={entry.id}>
+                    <div className="dated-class-time"><Clock3 size={14} /><span>{formatMinutes(entry.startMin)} – {formatMinutes(entry.endMin)}</span></div>
+                    <div className="dated-class-info">
+                      <h3>{entry.subject}</h3>
+                      <p>{entry.isCancelled ? "This weekly class is hidden on this date" : [entry.room && `Room ${entry.room}`, entry.teacher].filter(Boolean).join(" · ") || "Class on your schedule"}</p>
+                      {!entry.isCancelled && <EventProgressBar subject={entry.subject} eventDate={selectedKey} startMin={entry.startMin} endMin={entry.endMin} />}
+                    </div>
+                    <span className={`occurrence-badge ${entry.isCancelled ? "is-cancelled-badge" : isOverride ? "is-edited" : isOneOff ? "is-oneoff" : ""}`}>{entry.isCancelled ? "Removed for date" : isOverride ? "Date edited" : isOneOff ? "One-time" : "Weekly"}</span>
+                    <div className="dated-class-actions">
+                      {isOverride && (
+                        <button type="button" className="icon-action" aria-label={`Restore weekly ${entry.subject}`} title="Restore weekly class" disabled={Boolean(workingEntryId)} onClick={() => restoreOccurrence(entry)}><RotateCcw size={15} /></button>
+                      )}
+                      {!entry.isCancelled && <>
+                        <button type="button" className="icon-action" aria-label={`Mark ${entry.subject} present`} title="Mark Present" onClick={() => markQuickAttendance(entry.subject, true)}><Check size={15} /></button>
+                        <button type="button" className="icon-action" aria-label={`Mark ${entry.subject} missed`} title="Mark Bunked" onClick={() => markQuickAttendance(entry.subject, false)}><X size={15} /></button>
+                        <button type="button" className="icon-action" aria-label={`Edit ${entry.subject} on ${selectedKey}`} title="Edit this date" onClick={() => openEditor(entry)}><Pencil size={15} /></button>
+                        <button type="button" className="icon-action is-danger" aria-label={`Remove ${entry.subject} from ${selectedKey}`} title="Remove from this date" disabled={Boolean(workingEntryId)} onClick={() => removeOccurrence(entry)}><Trash2 size={15} /></button>
+                      </>}
+                      {isWorking && <span className="sr-only" role="status">Updating {entry.subject}</span>}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <aside className="bento-rail" aria-label="Workspace telemetry">
+          {/* Focus Timer Bento Card */}
+          <section className="glass-panel p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="eyebrow"><Timer size={13} /> FOCUS TIMER</span>
+              <span className="font-mono text-2xl font-extrabold text-[#F4F5F7]">
+                {String(Math.floor(focusSecLeft / 60)).padStart(2, "0")}:{String(focusSecLeft % 60).padStart(2, "0")}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {[25, 15, 5].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => { setFocusRunning(false); setFocusMins(m); setFocusSecLeft(m * 60); }}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold ${focusMins === m ? "bg-[var(--accent)] text-white" : "bg-[#1B212C] text-[#8E98A8]"}`}
+                >
+                  {m}m
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setFocusRunning((v) => !v)}
+                className="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-xs font-bold text-white"
+              >
+                {focusRunning ? <><Pause size={13} /> Pause</> : <><Play size={13} /> Start</>}
+              </button>
+              <button
+                type="button"
+                aria-label="Reset focus timer"
+                onClick={() => { setFocusRunning(false); setFocusSecLeft(focusMins * 60); }}
+                className="p-1.5 rounded-lg bg-[#1B212C] text-[#8E98A8] hover:text-white"
+              >
+                <RotateCcw size={13} />
+              </button>
+            </div>
+          </section>
+
+          {/* Attendance Pulse Bento Card */}
+          {(() => {
+            const recs = Object.values(attendance);
+            const totalAtt = recs.reduce((s, r) => s + r.attended, 0);
+            const totalCond = recs.reduce((s, r) => s + r.totalConducted, 0);
+            const overall = totalCond === 0 ? 100 : (totalAtt / totalCond) * 100;
+            const atRisk = recs.filter((r) => r.totalConducted > 0 && r.percentage < 75).length;
+            return (
+              <section className="glass-panel p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="eyebrow"><GraduationCap size={13} /> ATTENDANCE PULSE</span>
+                  <Link href="/attendance" className="text-xs font-bold text-[var(--accent)] hover:underline">Open →</Link>
+                </div>
+                <div className="flex items-baseline justify-between">
+                  <span className="font-display text-3xl font-bold text-[#F4F5F7]">{overall.toFixed(1)}%</span>
+                  <span className="text-xs text-[#8E98A8]">{totalAtt} / {totalCond} classes</span>
+                </div>
+                <p className="text-xs text-[#8E98A8]">
+                  {atRisk > 0 ? `${atRisk} ${atRisk === 1 ? "subject" : "subjects"} below 75%` : "All tracked subjects are on target."}
+                </p>
+              </section>
+            );
+          })()}
+
+          {/* Exams & Open Tasks Bento Card */}
+          <section className="glass-panel p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="eyebrow"><CheckSquare size={13} /> UPCOMING &amp; TASKS</span>
+              <Link href="/notes" className="text-xs font-bold text-[var(--accent)] hover:underline">Notes →</Link>
+            </div>
+            <div className="space-y-2">
+              {exams.slice(0, 2).map((ex) => (
+                <div key={ex.id} className="flex items-center justify-between rounded-lg bg-[#0B0D11] px-3 py-2 border border-white/5">
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-bold text-[#F4F5F7]">{ex.title}</div>
+                    <div className="text-[10px] text-[#8E98A8]">{ex.subject}</div>
                   </div>
-                  <span className={`occurrence-badge ${entry.isCancelled ? "is-cancelled-badge" : isOverride ? "is-edited" : isOneOff ? "is-oneoff" : ""}`}>{entry.isCancelled ? "Removed for date" : isOverride ? "Date edited" : isOneOff ? "One-time" : "Weekly"}</span>
-                  <div className="dated-class-actions">
-                    {isOverride && (
-                      <button type="button" className="icon-action" aria-label={`Restore weekly ${entry.subject}`} title="Restore weekly class" disabled={Boolean(workingEntryId)} onClick={() => restoreOccurrence(entry)}><RotateCcw size={15} /></button>
-                    )}
-                    {!entry.isCancelled && <>
-                      <button type="button" className="icon-action" aria-label={`Mark ${entry.subject} present`} title="Mark Present" onClick={() => markQuickAttendance(entry.subject, true)}><Check size={15} /></button>
-                      <button type="button" className="icon-action" aria-label={`Mark ${entry.subject} missed`} title="Mark Bunked" onClick={() => markQuickAttendance(entry.subject, false)}><X size={15} /></button>
-                      <button type="button" className="icon-action" aria-label={`Edit ${entry.subject} on ${selectedKey}`} title="Edit this date" onClick={() => openEditor(entry)}><Pencil size={15} /></button>
-                      <button type="button" className="icon-action is-danger" aria-label={`Remove ${entry.subject} from ${selectedKey}`} title="Remove from this date" disabled={Boolean(workingEntryId)} onClick={() => removeOccurrence(entry)}><Trash2 size={15} /></button>
-                    </>}
-                    {isWorking && <span className="sr-only" role="status">Updating {entry.subject}</span>}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                  <span className="font-mono text-[10px] text-[#F59E0B]">{ex.dateIso}</span>
+                </div>
+              ))}
+              {notes.filter((n) => !n.isDone).slice(0, 2).map((n) => (
+                <div key={n.id} className="flex items-center justify-between rounded-lg bg-[#0B0D11] px-3 py-2 border border-white/5">
+                  <span className="truncate text-xs text-[#F4F5F7]">{n.title}</span>
+                  <span className="text-[10px] text-[var(--accent)]">{n.subject}</span>
+                </div>
+              ))}
+              {exams.length === 0 && notes.filter((n) => !n.isDone).length === 0 && (
+                <p className="text-xs text-[#8E98A8]">No upcoming exams or open tasks.</p>
+              )}
+            </div>
+          </section>
+        </aside>
+      </div>
 
       {editorOpen && (
         <div className="week-editor-backdrop" role="presentation" onMouseDown={(event) => {

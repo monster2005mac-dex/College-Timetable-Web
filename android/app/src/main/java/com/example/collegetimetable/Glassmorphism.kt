@@ -158,7 +158,7 @@ fun GlassPanel(
     )
 
     val isApi31Plus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val fallbackTint = if (isApi31Plus) Color.Transparent else OrbitSurfaceTop.copy(alpha = 0.92f)
+    val fallbackTint = if (isApi31Plus) Color.Black.copy(alpha = 0.16f) else OrbitSurfaceTop.copy(alpha = 0.92f)
     val resolvedBorderColor = if (glassColor == OrbitSurfaceTop) OrbitLine else glassColor.copy(alpha = 0.35f)
 
     var panelModifier = modifier
@@ -169,8 +169,8 @@ fun GlassPanel(
         .shadow(
             elevation = currentShadow.dp,
             shape = shape,
-            ambientColor = OrbitForeground.copy(alpha = 0.08f),
-            spotColor = OrbitForeground.copy(alpha = 0.10f)
+            ambientColor = Color.Black.copy(alpha = 0.45f),
+            spotColor = Color.Black.copy(alpha = 0.6f)
         )
         .clip(shape)
 
@@ -189,19 +189,16 @@ fun GlassPanel(
                 shape = shape,
                 style = HazeStyle(
                     tint = fallbackTint,
-                    blurRadius = 16.dp
+                    blurRadius = 20.dp
                 )
             )
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        glassColor.copy(alpha = if (glassColor == OrbitSurfaceTop) 0.98f else glassAlphaTop.coerceAtMost(0.24f)),
-                        glassColor.copy(alpha = if (glassColor == OrbitSurfaceTop) 0.95f else glassAlphaBottom.coerceAtMost(0.14f))
+                        glassColor.copy(alpha = if (glassColor == OrbitSurfaceTop) 0.96f else glassAlphaTop.coerceAtMost(0.28f)),
+                        glassColor.copy(alpha = if (glassColor == OrbitSurfaceTop) 0.90f else glassAlphaBottom.coerceAtMost(0.16f))
                     )
                 )
-            )
-            .background(
-                if (glassColor == OrbitSurfaceTop) Color.Transparent else OrbitSurfaceTop.copy(alpha = 0.76f)
             )
             .border(
                 width = 1.dp,

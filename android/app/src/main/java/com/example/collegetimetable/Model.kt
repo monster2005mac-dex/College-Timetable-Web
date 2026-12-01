@@ -38,14 +38,14 @@ val dayNames = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "S
 val dayShort = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 val classColors = listOf(
-    Color(0xFFC85A32), // Terracotta
-    Color(0xFF2E6F9E), // Cobalt
-    Color(0xFF2E6F4E), // Botanical Sage
-    Color(0xFFD9822B), // Solar Amber
-    Color(0xFF6B5CA5), // Plum
-    Color(0xFFB43C32), // Crimson
-    Color(0xFF2A7B7B), // Slate Teal
-    Color(0xFF6D4C3D)  // Espresso
+    Color(0xFF5B8DEF), // Cobalt
+    Color(0xFF34D399), // Emerald
+    Color(0xFFF59E0B), // Amber
+    Color(0xFFA78BFA), // Violet
+    Color(0xFFEC4899), // Rose
+    Color(0xFF06B6D4), // Cyan
+    Color(0xFFF97316), // Orange
+    Color(0xFF84CC16)  // Lime
 )
 
 fun formatTime(minutes: Int): String {

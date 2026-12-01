@@ -32,40 +32,40 @@ export default function ThreeCanvas() {
 
     const coreGeometry = new THREE.IcosahedronGeometry(1.22, 2);
     const coreMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xc85a32,
-      metalness: 0.25,
-      roughness: 0.22,
-      transmission: 0.36,
-      thickness: 1.2,
+      color: 0x5b8def,
+      metalness: 0.32,
+      roughness: 0.2,
+      transmission: 0.42,
+      thickness: 1.4,
       transparent: true,
       opacity: 0.9,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.16,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.14,
     });
     const core = new THREE.Mesh(coreGeometry, coreMaterial);
     group.add(core);
 
-    const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xd9822b, wireframe: true, transparent: true, opacity: 0.24 });
+    const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xf4f5f7, wireframe: true, transparent: true, opacity: 0.2 });
     const wireframe = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 1), wireMaterial);
     group.add(wireframe);
 
-    const orbitMaterial = new THREE.MeshStandardMaterial({ color: 0xc85a32, metalness: 0.55, roughness: 0.28 });
+    const orbitMaterial = new THREE.MeshStandardMaterial({ color: 0x5b8def, metalness: 0.65, roughness: 0.24 });
     const orbit = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.018, 12, 160), orbitMaterial);
     orbit.rotation.set(1.08, 0.1, -0.3);
     group.add(orbit);
-    const orbitTwo = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.009, 8, 160), new THREE.MeshBasicMaterial({ color: 0x2e6f9e, transparent: true, opacity: 0.48 }));
+    const orbitTwo = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.009, 8, 160), new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.48 }));
     orbitTwo.rotation.set(0.65, -0.75, 0.54);
     group.add(orbitTwo);
 
-    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 20), new THREE.MeshBasicMaterial({ color: 0xd9822b }));
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 20), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
     bead.position.set(0.5, 1.74, 0.2);
     group.add(bead);
 
-    scene.add(new THREE.AmbientLight(0xfaf6ee, 1.4));
-    const keyLight = new THREE.PointLight(0xd9822b, 16, 18);
+    scene.add(new THREE.AmbientLight(0xf4f5f7, 1.1));
+    const keyLight = new THREE.PointLight(0x5b8def, 18, 18);
     keyLight.position.set(4, 3, 5);
     scene.add(keyLight);
-    const coolLight = new THREE.PointLight(0x2e6f9e, 10, 16);
+    const coolLight = new THREE.PointLight(0x34d399, 12, 16);
     coolLight.position.set(-4, -2, 3);
     scene.add(coolLight);
 
@@ -80,7 +80,7 @@ export default function ThreeCanvas() {
     }
     const particleGeometry = new THREE.BufferGeometry();
     particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({ color: 0xc85a32, size: 0.024, transparent: true, opacity: 0.6 }));
+    const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({ color: 0x5b8def, size: 0.024, transparent: true, opacity: 0.7 }));
     scene.add(particles);
 
     let pointerX = 0;

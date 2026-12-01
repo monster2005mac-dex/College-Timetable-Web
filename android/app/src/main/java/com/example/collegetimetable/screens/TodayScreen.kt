@@ -26,7 +26,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -75,7 +77,11 @@ fun TodayScreen(
     onClassClicked: (ClassEntry) -> Unit,
     onClassDeleteClicked: (ClassEntry) -> Unit,
     onOpenFullCalendar: () -> Unit = {},
-    onMarkAttendance: (String, Boolean) -> Unit = { _, _ -> }
+    onMarkAttendance: (String, Boolean) -> Unit = { _, _ -> },
+    overallAttendancePct: Float = 100f,
+    openNotesCount: Int = 0,
+    onOpenFocusTimer: () -> Unit = {},
+    onOpenNotes: () -> Unit = {}
 ) {
     val coroutineScope = rememberCoroutineScope()
     val todayVal = remember(currentDateTime) { currentDateTime.dayOfWeek.value }
@@ -165,6 +171,78 @@ fun TodayScreen(
                                     fontSize = 9.sp,
                                     letterSpacing = 1.2.sp
                                 )
+                            }
+                        }
+                    }
+                }
+
+                if (isSelectedToday) {
+                    item(key = "bento_studio_row") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            GlassPanel(
+                                hazeState = hazeState,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(18.dp),
+                                shadowElevation = 6.dp,
+                                onClick = onOpenFocusTimer
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(CircleShape)
+                                            .background(accentColor.copy(alpha = 0.16f))
+                                            .border(1.dp, accentColor.copy(alpha = 0.45f), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(Icons.Default.Timer, contentDescription = null, tint = accentColor, modifier = Modifier.size(17.dp))
+                                    }
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column {
+                                        Text("Focus Timer", style = MaterialTheme.typography.labelMedium, color = OrbitForeground)
+                                        Text("%.0f%% att.".format(overallAttendancePct), style = MaterialTheme.typography.bodySmall, fontSize = 11.sp)
+                                    }
+                                }
+                            }
+                            GlassPanel(
+                                hazeState = hazeState,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(18.dp),
+                                shadowElevation = 6.dp,
+                                onClick = onOpenNotes
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(CircleShape)
+                                            .background(com.example.collegetimetable.OrbitBlue.copy(alpha = 0.16f))
+                                            .border(1.dp, com.example.collegetimetable.OrbitBlue.copy(alpha = 0.45f), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(Icons.Default.Checklist, contentDescription = null, tint = com.example.collegetimetable.OrbitBlue, modifier = Modifier.size(17.dp))
+                                    }
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column {
+                                        Text("Studio Notes", style = MaterialTheme.typography.labelMedium, color = OrbitForeground)
+                                        Text("$openNotesCount open", style = MaterialTheme.typography.bodySmall, fontSize = 11.sp)
+                                    }
+                                }
                             }
                         }
                     }

@@ -17,7 +17,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#FAF6EE",
+  themeColor: "#0B0D11",
 };
 
 export default function RootLayout({
@@ -27,17 +27,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen flex flex-col antialiased">
+      <body className="min-h-screen antialiased">
         <BiometricGate>
-          <SiteHeader />
-          <main className="site-main">{children}</main>
-          <footer className="site-footer">
-            <p>© {new Date().getFullYear()} SOLARIS · EDITORIAL STUDENT PLANNER</p>
-            <div>
-              <a href="/privacy">Privacy</a>
-              <a href="/terms">Terms</a>
+          <div className="studio-shell">
+            <SiteHeader />
+            <div className="studio-content">
+              <main className="site-main">{children}</main>
+              <footer className="site-footer">
+                <p>© {new Date().getFullYear()} SOLARIS STUDIO · OBSIDIAN WORKSPACE</p>
+                <div>
+                  <a href="/privacy">Privacy</a>
+                  <a href="/terms">Terms</a>
+                </div>
+              </footer>
             </div>
-          </footer>
+          </div>
         </BiometricGate>
       </body>
     </html>

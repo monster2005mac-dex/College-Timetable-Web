@@ -82,7 +82,7 @@ export default function BiometricGate({ children }: { children: React.ReactNode 
 
   if (gateState === "loading") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FAF6EE] px-6 text-sm text-[#6B635B]" aria-live="polite">
+      <main className="flex min-h-screen items-center justify-center bg-[#0B0D11] px-6 text-sm text-[#8E98A8]" aria-live="polite">
         Checking your session…
       </main>
     );
@@ -90,21 +90,21 @@ export default function BiometricGate({ children }: { children: React.ReactNode 
 
   if (gateState === "locked") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FAF6EE] px-5 py-10">
+      <main className="flex min-h-screen items-center justify-center bg-[#0B0D11] px-5 py-10">
         <section className="glass-panel w-full max-w-md space-y-6 p-8 text-center" aria-labelledby="biometric-lock-title">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#C85A32]/25 bg-[#C85A32]/10 text-[#C85A32]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#5B8DEF]/30 bg-[#5B8DEF]/15 text-[#5B8DEF]">
             <LockKeyhole size={25} aria-hidden="true" />
           </div>
           <div className="space-y-2">
-            <h1 id="biometric-lock-title" className="text-2xl font-bold text-[#1B1917]">Welcome back</h1>
-            <p className="text-sm text-[#6B635B]">Unlock this device&apos;s passkey with your fingerprint, face, or screen lock.</p>
+            <h1 id="biometric-lock-title" className="text-2xl font-bold text-[#F4F5F7]">Welcome back</h1>
+            <p className="text-sm text-[#8E98A8]">Unlock this device&apos;s passkey with your fingerprint, face, or screen lock.</p>
           </div>
-          {error && <p className="rounded-xl border border-[#B43C32]/30 bg-[#B43C32]/10 p-3 text-sm text-[#B43C32]" role="alert">{error}</p>}
+          {error && <p className="rounded-xl border border-[#F87171]/35 bg-[#F87171]/12 p-3 text-sm text-[#FCA5A5]" role="alert">{error}</p>}
           <button
             type="button"
             onClick={unlock}
             disabled={isUnlocking}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-bold text-[#FFFDF9] transition-colors hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-bold text-white transition-colors hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
           >
             <Fingerprint size={19} aria-hidden="true" />
             {isUnlocking ? "Verifying…" : "Continue with device passkey"}
@@ -113,7 +113,7 @@ export default function BiometricGate({ children }: { children: React.ReactNode 
             type="button"
             onClick={forgetDeviceAndSignOut}
             disabled={isUnlocking}
-            className="text-xs text-[#6B635B] underline decoration-[#E4DACB] underline-offset-4 hover:text-[#1B1917] disabled:opacity-50"
+            className="text-xs text-[#8E98A8] underline decoration-white/20 underline-offset-4 hover:text-[#F4F5F7] disabled:opacity-50"
           >
             Can&apos;t use the passkey? Turn off this device&apos;s lock and sign out
           </button>

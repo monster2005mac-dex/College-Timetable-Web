@@ -185,10 +185,10 @@ export default function SettingsPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           {[
-            { key: "lime", label: "Terracotta", hex: "#C85A32" },
-            { key: "blue", label: "Cobalt", hex: "#2E6F9E" },
-            { key: "peach", label: "Amber", hex: "#D9822B" },
-            { key: "violet", label: "Plum", hex: "#6B5CA5" },
+            { key: "lime", label: "Cobalt", hex: "#5B8DEF" },
+            { key: "blue", label: "Emerald", hex: "#34D399" },
+            { key: "peach", label: "Amber", hex: "#F59E0B" },
+            { key: "violet", label: "Violet", hex: "#A78BFA" },
           ].map((item) => (
             <button
               key={item.key}
