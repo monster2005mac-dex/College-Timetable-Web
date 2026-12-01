@@ -203,7 +203,7 @@ fun FocusTimerDialog(
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(if (active) accentColor.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.06f))
+                                .background(if (active) accentColor.copy(alpha = 0.2f) else OrbitForeground.copy(alpha = 0.06f))
                                 .border(1.dp, if (active) accentColor else OrbitLine, CircleShape)
                                 .clickable {
                                     isRunning = false
@@ -228,7 +228,7 @@ fun FocusTimerDialog(
                 ) {
                     Canvas(modifier = Modifier.size(156.dp)) {
                         drawArc(
-                            color = Color.White.copy(alpha = 0.1f),
+                            color = OrbitForeground.copy(alpha = 0.1f),
                             startAngle = -90f,
                             sweepAngle = 360f,
                             useCenter = false,
@@ -272,7 +272,7 @@ fun FocusTimerDialog(
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(if (active) accentColor.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f))
+                                    .background(if (active) accentColor.copy(alpha = 0.16f) else OrbitForeground.copy(alpha = 0.05f))
                                     .border(1.dp, if (active) accentColor.copy(alpha = 0.6f) else OrbitLine, CircleShape)
                                     .clickable { selectedSubject = subj }
                                     .padding(horizontal = 10.dp, vertical = 5.dp)
@@ -313,14 +313,14 @@ fun FocusTimerDialog(
                         Icon(
                             imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
                             contentDescription = null,
-                            tint = Color(0xFF10160C),
+                            tint = Color(0xFFFFFDF9),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (isRunning) "Pause" else "Start",
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF10160C)
+                            color = Color(0xFFFFFDF9)
                         )
                     }
                 }
@@ -345,7 +345,7 @@ fun NotesDialog(
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = accentColor,
-        unfocusedBorderColor = Color.White.copy(alpha = 0.22f),
+        unfocusedBorderColor = OrbitForeground.copy(alpha = 0.22f),
         focusedLabelColor = accentColor,
         unfocusedLabelColor = OrbitMuted,
         focusedTextColor = OrbitForeground,
@@ -380,7 +380,7 @@ fun NotesDialog(
                 ) {
                     Column {
                         Text(
-                            text = "GRIMOIRE NOTES",
+                            text = "SOLARIS NOTES",
                             fontFamily = OrbitMonoFamily,
                             fontSize = 10.sp,
                             color = accentColor,
@@ -414,7 +414,7 @@ fun NotesDialog(
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(if (active) accentColor.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
+                                .background(if (active) accentColor.copy(alpha = 0.18f) else OrbitForeground.copy(alpha = 0.05f))
                                 .border(1.dp, if (active) accentColor else OrbitLine, CircleShape)
                                 .clickable { selectedSubject = subj }
                                 .padding(horizontal = 10.dp, vertical = 5.dp)
@@ -466,9 +466,9 @@ fun NotesDialog(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = Color(0xFF10160C), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Add, contentDescription = null, tint = Color(0xFFFFFDF9), modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Add Note", fontWeight = FontWeight.Bold, color = Color(0xFF10160C))
+                    Text("Add Note", fontWeight = FontWeight.Bold, color = Color(0xFFFFFDF9))
                 }
 
                 LazyColumn(
@@ -492,7 +492,7 @@ fun NotesDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(Color.White.copy(alpha = 0.05f))
+                                    .background(OrbitForeground.copy(alpha = 0.05f))
                                     .border(1.dp, OrbitLine, RoundedCornerShape(14.dp))
                                     .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -509,7 +509,7 @@ fun NotesDialog(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     if (note.isDone) {
-                                        Icon(Icons.Default.Check, contentDescription = null, tint = Color(0xFF10160C), modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.Check, contentDescription = null, tint = Color(0xFFFFFDF9), modifier = Modifier.size(14.dp))
                                     }
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))

@@ -63,6 +63,8 @@ import com.example.collegetimetable.GlassDialogShape
 import com.example.collegetimetable.GlassErrorColor
 import com.example.collegetimetable.GlassInputShape
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.GlassPillShape
 import com.example.collegetimetable.OnGlassErrorColor
 import com.example.collegetimetable.classColors
@@ -202,7 +204,7 @@ fun GlassClassDialog(
                         Icon(
                             imageVector = Icons.Default.Mic,
                             contentDescription = "Voice Input",
-                            tint = Color.White,
+                            tint = OrbitForeground,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -213,7 +215,7 @@ fun GlassClassDialog(
                     text = "Event Category",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.8f)
+                    color = OrbitForeground.copy(alpha = 0.8f)
                 )
 
                 Row(
@@ -225,10 +227,10 @@ fun GlassClassDialog(
                         Box(
                             modifier = Modifier
                                 .clip(GlassPillShape)
-                                .background(if (isSelected) accentColor else Color.White.copy(alpha = 0.1f))
+                                .background(if (isSelected) accentColor else OrbitForeground.copy(alpha = 0.1f))
                                 .border(
                                     1.dp,
-                                    if (isSelected) Color.White else Color.White.copy(alpha = 0.2f),
+                                    if (isSelected) OrbitForeground else OrbitForeground.copy(alpha = 0.2f),
                                     GlassPillShape
                                 )
                                 .clickable {
@@ -242,7 +244,7 @@ fun GlassClassDialog(
                                 text = category.label,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                         }
                     }
@@ -284,7 +286,7 @@ fun GlassClassDialog(
                         text = "Schedule Day(s)",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White.copy(alpha = 0.8f)
+                        color = OrbitForeground.copy(alpha = 0.8f)
                     )
 
                     // "Repeat Everyday" Toggle Chip
@@ -292,8 +294,8 @@ fun GlassClassDialog(
                     Box(
                         modifier = Modifier
                             .clip(GlassPillShape)
-                            .background(if (isEveryday) accentColor else Color.White.copy(alpha = 0.12f))
-                            .border(1.dp, if (isEveryday) Color.White else Color.White.copy(alpha = 0.25f), GlassPillShape)
+                            .background(if (isEveryday) accentColor else OrbitForeground.copy(alpha = 0.12f))
+                            .border(1.dp, if (isEveryday) OrbitForeground else OrbitForeground.copy(alpha = 0.25f), GlassPillShape)
                             .clickable {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 selectedDays = if (isEveryday) setOf(entry.day) else (1..7).toSet()
@@ -304,7 +306,7 @@ fun GlassClassDialog(
                             Icon(
                                 imageVector = Icons.Default.Repeat,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = OrbitForeground,
                                 modifier = Modifier.size(12.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -312,7 +314,7 @@ fun GlassClassDialog(
                                 text = "Repeat Everyday ⚡",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                         }
                     }
@@ -329,10 +331,10 @@ fun GlassClassDialog(
                         Box(
                             modifier = Modifier
                                 .clip(GlassPillShape)
-                                .background(if (isSelected) accentColor else Color.White.copy(alpha = 0.1f))
+                                .background(if (isSelected) accentColor else OrbitForeground.copy(alpha = 0.1f))
                                 .border(
                                     1.dp,
-                                    if (isSelected) Color.White else Color.White.copy(alpha = 0.2f),
+                                    if (isSelected) OrbitForeground else OrbitForeground.copy(alpha = 0.2f),
                                     GlassPillShape
                                 )
                                 .clickable {
@@ -349,7 +351,7 @@ fun GlassClassDialog(
                                 text = label,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                         }
                     }
@@ -374,7 +376,7 @@ fun GlassClassDialog(
                     text = "Event Accent Color",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.8f)
+                    color = OrbitForeground.copy(alpha = 0.8f)
                 )
 
                 Row(
@@ -389,7 +391,7 @@ fun GlassClassDialog(
                                 .background(c)
                                 .border(
                                     width = if (color == i) 3.dp else 1.dp,
-                                    color = if (color == i) Color.White else Color.White.copy(alpha = 0.3f),
+                                    color = if (color == i) OrbitForeground else OrbitForeground.copy(alpha = 0.3f),
                                     shape = CircleShape
                                 )
                                 .clickable { color = i }
@@ -455,7 +457,7 @@ fun GlassClassDialog(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = onDismiss) {
-                            Text("Cancel", color = Color.White.copy(alpha = 0.7f))
+                            Text("Cancel", color = OrbitForeground.copy(alpha = 0.7f))
                         }
 
                         Box(
@@ -500,7 +502,7 @@ fun GlassClassDialog(
                         ) {
                             Text(
                                 text = "Save",
-                                color = Color.White,
+                                color = OrbitForeground,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.bodyMedium
                             )
@@ -522,23 +524,23 @@ fun GlassInputField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, color = Color.White.copy(alpha = 0.7f)) },
+        label = { Text(label, color = OrbitForeground.copy(alpha = 0.7f)) },
         leadingIcon = {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.7f),
+                tint = OrbitForeground.copy(alpha = 0.7f),
                 modifier = Modifier.size(18.dp)
             )
         },
         singleLine = true,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            focusedBorderColor = Color.White,
-            unfocusedBorderColor = Color.White.copy(alpha = 0.3f),
-            focusedContainerColor = Color.White.copy(alpha = 0.08f),
-            unfocusedContainerColor = Color.White.copy(alpha = 0.05f)
+            focusedTextColor = OrbitForeground,
+            unfocusedTextColor = OrbitForeground,
+            focusedBorderColor = OrbitForeground,
+            unfocusedBorderColor = OrbitForeground.copy(alpha = 0.3f),
+            focusedContainerColor = OrbitForeground.copy(alpha = 0.08f),
+            unfocusedContainerColor = OrbitForeground.copy(alpha = 0.05f)
         ),
         shape = GlassInputShape,
         modifier = Modifier.fillMaxWidth()
@@ -554,8 +556,8 @@ fun GlassTimePickerButton(
     Box(
         modifier = modifier
             .clip(GlassInputShape)
-            .background(Color.White.copy(alpha = 0.12f))
-            .border(1.dp, Color.White.copy(alpha = 0.3f), GlassInputShape)
+            .background(OrbitForeground.copy(alpha = 0.12f))
+            .border(1.dp, OrbitForeground.copy(alpha = 0.3f), GlassInputShape)
             .clickable(onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 14.dp),
         contentAlignment = Alignment.Center
@@ -564,7 +566,7 @@ fun GlassTimePickerButton(
             Icon(
                 imageVector = Icons.Default.Schedule,
                 contentDescription = null,
-                tint = Color.White,
+                tint = OrbitForeground,
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -572,7 +574,7 @@ fun GlassTimePickerButton(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White
+                color = OrbitForeground
             )
         }
     }

@@ -59,6 +59,8 @@ import com.example.collegetimetable.ClassProgressStatus
 import com.example.collegetimetable.GlassCardShape
 import com.example.collegetimetable.GlassErrorColor
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.GlassPillShape
 import com.example.collegetimetable.GlassSuccessColor
 import com.example.collegetimetable.OnGlassErrorColor
@@ -115,7 +117,7 @@ fun TimelineClassCard(
                 style = MaterialTheme.typography.bodySmall,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = OrbitForeground
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -129,12 +131,12 @@ fun TimelineClassCard(
                         when (progressStatus) {
                             is ClassProgressStatus.Ongoing -> accent
                             is ClassProgressStatus.Finished -> GlassSuccessColor
-                            else -> Color.White.copy(alpha = 0.4f)
+                            else -> OrbitForeground.copy(alpha = 0.4f)
                         }
                     )
                     .border(
                         2.dp,
-                        if (progressStatus is ClassProgressStatus.Ongoing) Color.White else Color.Transparent,
+                        if (progressStatus is ClassProgressStatus.Ongoing) OrbitForeground else Color.Transparent,
                         CircleShape
                     )
             )
@@ -146,9 +148,9 @@ fun TimelineClassCard(
                     .height(64.dp)
                     .background(
                         if (progressStatus is ClassProgressStatus.Ongoing) {
-                            Brush.verticalGradient(listOf(accent, Color.White.copy(alpha = 0.2f)))
+                            Brush.verticalGradient(listOf(accent, OrbitForeground.copy(alpha = 0.2f)))
                         } else {
-                            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.3f), Color.White.copy(alpha = 0.1f)))
+                            Brush.verticalGradient(listOf(OrbitForeground.copy(alpha = 0.3f), OrbitForeground.copy(alpha = 0.1f)))
                         }
                     )
             )
@@ -157,7 +159,7 @@ fun TimelineClassCard(
                 text = formatTime(entry.endMin, is24Hour),
                 style = MaterialTheme.typography.bodySmall,
                 fontSize = 10.sp,
-                color = Color.White.copy(alpha = 0.6f)
+                color = OrbitForeground.copy(alpha = 0.6f)
             )
         }
 
@@ -171,7 +173,7 @@ fun TimelineClassCard(
                 .animateContentSize(animationSpec = tween(300)),
             shape = GlassCardShape,
             shadowElevation = if (progressStatus is ClassProgressStatus.Ongoing) 16.dp else 10.dp,
-            glassColor = if (progressStatus is ClassProgressStatus.Ongoing) accent else Color.White,
+            glassColor = if (progressStatus is ClassProgressStatus.Ongoing) accent else OrbitForeground,
             glassAlphaTop = if (progressStatus is ClassProgressStatus.Ongoing) 0.28f else 0.18f,
             glassAlphaBottom = if (progressStatus is ClassProgressStatus.Ongoing) 0.12f else 0.08f,
             onClick = {
@@ -215,7 +217,7 @@ fun TimelineClassCard(
                                 text = "${formatTime(entry.startMin, is24Hour)} – ${formatTime(entry.endMin, is24Hour)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontSize = 11.sp,
-                                color = Color.White.copy(alpha = 0.75f)
+                                color = OrbitForeground.copy(alpha = 0.75f)
                             )
                         }
                     }
@@ -279,15 +281,15 @@ fun TimelineClassCard(
                             Box(
                                 modifier = Modifier
                                     .clip(GlassPillShape)
-                                    .background(Color.White.copy(alpha = 0.12f))
-                                    .border(1.dp, Color.White.copy(alpha = 0.25f), GlassPillShape)
+                                    .background(OrbitForeground.copy(alpha = 0.12f))
+                                    .border(1.dp, OrbitForeground.copy(alpha = 0.25f), GlassPillShape)
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         imageVector = Icons.Default.Timer,
                                         contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.8f),
+                                        tint = OrbitForeground.copy(alpha = 0.8f),
                                         modifier = Modifier.size(12.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -296,7 +298,7 @@ fun TimelineClassCard(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = OrbitForeground
                                     )
                                 }
                             }
@@ -306,7 +308,7 @@ fun TimelineClassCard(
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.5f),
+                                tint = OrbitForeground.copy(alpha = 0.5f),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -327,7 +329,7 @@ fun TimelineClassCard(
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White.copy(alpha = 0.9f)
+                            color = OrbitForeground.copy(alpha = 0.9f)
                         )
                         Text(
                             text = "${progressStatus.formattedRemaining} left ⚡",
@@ -345,7 +347,7 @@ fun TimelineClassCard(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.2f))
+                            .background(OrbitForeground.copy(alpha = 0.2f))
                     ) {
                         Box(
                             modifier = Modifier
@@ -354,7 +356,7 @@ fun TimelineClassCard(
                                 .clip(CircleShape)
                                 .background(
                                     Brush.horizontalGradient(
-                                        colors = listOf(accent, Color.White)
+                                        colors = listOf(accent, OrbitForeground)
                                     )
                                 )
                         )
@@ -370,14 +372,14 @@ fun TimelineClassCard(
                             Icon(
                                 imageVector = Icons.Default.LocationOn,
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.8f),
+                                tint = OrbitForeground.copy(alpha = 0.8f),
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Room: ${entry.room}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.9f)
+                                color = OrbitForeground.copy(alpha = 0.9f)
                             )
                         }
                     }
@@ -388,14 +390,14 @@ fun TimelineClassCard(
                             Icon(
                                 imageVector = Icons.Default.Person,
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.8f),
+                                tint = OrbitForeground.copy(alpha = 0.8f),
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Instructor: ${entry.teacher}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.9f)
+                                color = OrbitForeground.copy(alpha = 0.9f)
                             )
                         }
                     }
@@ -510,8 +512,8 @@ fun TimelineClassCard(
                         Box(
                             modifier = Modifier
                                 .clip(GlassPillShape)
-                                .background(Color.White.copy(alpha = 0.15f))
-                                .border(1.dp, Color.White.copy(alpha = 0.3f), GlassPillShape)
+                                .background(OrbitForeground.copy(alpha = 0.15f))
+                                .border(1.dp, OrbitForeground.copy(alpha = 0.3f), GlassPillShape)
                                 .clickable {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     onClick()
@@ -522,14 +524,14 @@ fun TimelineClassCard(
                                 Icon(
                                     imageVector = Icons.Default.Edit,
                                     contentDescription = "Edit",
-                                    tint = Color.White,
+                                    tint = OrbitForeground,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Edit Slot",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White
+                                    color = OrbitForeground
                                 )
                             }
                         }

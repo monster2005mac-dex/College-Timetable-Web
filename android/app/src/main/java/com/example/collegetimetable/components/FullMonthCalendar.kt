@@ -48,6 +48,8 @@ import androidx.compose.ui.window.Dialog
 import com.example.collegetimetable.ClassEntry
 import com.example.collegetimetable.ExamEntry
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.classColors
 import com.example.collegetimetable.dayShort
 import com.example.collegetimetable.entriesForDate
@@ -118,10 +120,10 @@ fun FullMonthCalendarDialog(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { currentYearMonth = currentYearMonth.minusMonths(1) }) {
-                            Icon(Icons.Default.ChevronLeft, contentDescription = "Prev Month", tint = Color.White)
+                            Icon(Icons.Default.ChevronLeft, contentDescription = "Prev Month", tint = OrbitForeground)
                         }
                         IconButton(onClick = { currentYearMonth = currentYearMonth.plusMonths(1) }) {
-                            Icon(Icons.Default.ChevronRight, contentDescription = "Next Month", tint = Color.White)
+                            Icon(Icons.Default.ChevronRight, contentDescription = "Next Month", tint = OrbitForeground)
                         }
                     }
                 }
@@ -143,7 +145,7 @@ fun FullMonthCalendarDialog(
                                 style = MaterialTheme.typography.bodySmall,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White.copy(alpha = 0.6f)
+                                color = OrbitForeground.copy(alpha = 0.6f)
                             )
                         }
                     }
@@ -189,7 +191,7 @@ fun FullMonthCalendarDialog(
                                             .border(
                                                 width = 1.dp,
                                                 color = when {
-                                                    isSelected -> Color.White
+                                                    isSelected -> OrbitForeground
                                                     isToday -> accentColor
                                                     else -> Color.Transparent
                                                 },
@@ -206,7 +208,7 @@ fun FullMonthCalendarDialog(
                                                 text = date.dayOfMonth.toString(),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (isSelected) Color.White else Color.White.copy(alpha = 0.9f)
+                                                color = if (isSelected) OrbitForeground else OrbitForeground.copy(alpha = 0.9f)
                                             )
 
                                             // Event Indicator Dots
@@ -220,7 +222,7 @@ fun FullMonthCalendarDialog(
                                                             modifier = Modifier
                                                                 .size(3.dp)
                                                                 .clip(CircleShape)
-                                                                .background(if (isSelected) Color.White else accentColor)
+                                                                .background(if (isSelected) OrbitForeground else accentColor)
                                                         )
                                                     }
                                                     if (dayExams.isNotEmpty()) {
@@ -267,7 +269,7 @@ fun FullMonthCalendarDialog(
                     Text(
                         text = "No classes or deadlines on this date.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = OrbitForeground.copy(alpha = 0.6f),
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 } else {
@@ -295,7 +297,7 @@ fun FullMonthCalendarDialog(
                                         text = "📝 ${exam.title} (${exam.subject})",
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        color = OrbitForeground
                                     )
                                     Text(
                                         text = exam.priority.name,
@@ -313,8 +315,8 @@ fun FullMonthCalendarDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(Color.White.copy(alpha = 0.1f))
-                                    .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+                                    .background(OrbitForeground.copy(alpha = 0.1f))
+                                    .border(1.dp, OrbitForeground.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
                                     .padding(8.dp)
                             ) {
                                 Row(
@@ -338,7 +340,7 @@ fun FullMonthCalendarDialog(
                                             text = "${formatTime(entry.startMin, is24Hour)} – ${formatTime(entry.endMin, is24Hour)}",
                                             style = MaterialTheme.typography.bodySmall,
                                             fontSize = 10.sp,
-                                            color = Color.White.copy(alpha = 0.7f)
+                                            color = OrbitForeground.copy(alpha = 0.7f)
                                         )
                                     }
                                 }

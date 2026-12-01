@@ -388,7 +388,7 @@ fun TimetableApp(
         containerColor = Color.Transparent
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-            // Full Screen Campus Orbit Obsidian Background & Atmospheric Glow
+            // Full Screen Solaris Warm Paper Background
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -397,23 +397,14 @@ fun TimetableApp(
             ) {
                 if (selectedWallpaper != "builtin:0") {
                     WallpaperImage(selectedWallpaper = selectedWallpaper)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(OrbitBackground.copy(alpha = 0.72f))
+                    )
                 }
                 AmbientAuraBackground(accentColor = animatedAccent)
                 ThreeDInteractiveBackground(accentColor = animatedAccent)
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    OrbitBackground.copy(alpha = 0.55f),
-                                    OrbitBackground.copy(alpha = 0.72f),
-                                    OrbitBackground.copy(alpha = 0.88f)
-                                )
-                            )
-                        )
-                )
             }
 
             // Main Content Area
@@ -440,22 +431,15 @@ fun TimetableApp(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(
-                                    Brush.linearGradient(
-                                        colors = listOf(
-                                            animatedAccent.copy(alpha = 0.24f),
-                                            OrbitBlue.copy(alpha = 0.12f)
-                                        )
-                                    )
-                                )
-                                .border(1.dp, animatedAccent.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(OrbitSurfaceBottom)
+                                .border(1.dp, OrbitLine, RoundedCornerShape(11.dp))
                                 .clickable { showProfileScreen = false; currentDestination = NavigationDestination.TODAY },
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
-                                painter = painterResource(id = R.drawable.ic_grimoire_logo),
-                                contentDescription = "Grimoire",
+                                painter = painterResource(id = R.drawable.ic_solaris_logo),
+                                contentDescription = "Solaris",
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -467,16 +451,17 @@ fun TimetableApp(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "GRIMOIRE",
+                                text = "SOLARIS",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = OrbitForeground,
-                                letterSpacing = (-0.5).sp
+                                letterSpacing = 0.6.sp
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(5.dp))
+                                    .background(OrbitSurfaceBottom)
                                     .border(1.dp, OrbitLine, RoundedCornerShape(5.dp))
                                     .padding(horizontal = 5.dp, vertical = 2.dp)
                             ) {
@@ -494,7 +479,7 @@ fun TimetableApp(
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(OrbitSurfaceBottom)
                                 .border(1.dp, OrbitLine, CircleShape)
                                 .clickable { showFocusTimerDialog = true }
                                 .padding(8.dp)
@@ -513,7 +498,7 @@ fun TimetableApp(
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(OrbitSurfaceBottom)
                                 .border(1.dp, OrbitLine, CircleShape)
                                 .clickable { showNotesDialog = true }
                                 .padding(8.dp)
@@ -532,7 +517,7 @@ fun TimetableApp(
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.08f))
+                                .background(OrbitSurfaceBottom)
                                 .border(1.dp, OrbitLine, CircleShape)
                                 .clickable { showFullCalendarDialog = true }
                                 .padding(8.dp)
@@ -551,15 +536,15 @@ fun TimetableApp(
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.15f))
-                                .border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape)
+                                .background(OrbitSurfaceBottom)
+                                .border(1.dp, OrbitLine, CircleShape)
                                 .clickable { TimetableExporter.exportToIcs(context, entries) }
                                 .padding(8.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = "Export Calendar",
-                                tint = Color.White,
+                                tint = OrbitForeground,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -581,12 +566,12 @@ fun TimetableApp(
                                 .size(36.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (showProfileScreen) animatedAccent.copy(alpha = 0.45f)
-                                    else Color.White.copy(alpha = 0.15f)
+                                    if (showProfileScreen) animatedAccent.copy(alpha = 0.22f)
+                                    else OrbitSurfaceBottom
                                 )
                                 .border(
-                                    1.dp,
-                                    if (showProfileScreen) animatedAccent else Color.White.copy(alpha = 0.3f),
+                                    1.2.dp,
+                                    if (showProfileScreen) animatedAccent else animatedAccent.copy(alpha = 0.45f),
                                     CircleShape
                                 )
                                 .clickable { showProfileScreen = !showProfileScreen },
@@ -604,13 +589,13 @@ fun TimetableApp(
                                     text = headerName.first().uppercaseChar().toString(),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White
+                                    color = animatedAccent
                                 )
                             } else {
                                 Icon(
                                     imageVector = Icons.Default.Person,
                                     contentDescription = "Profile",
-                                    tint = Color.White,
+                                    tint = animatedAccent,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -942,14 +927,14 @@ fun TimetableApp(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.ic_grimoire_logo),
-                                    contentDescription = "Grimoire",
+                                    painter = painterResource(id = R.drawable.ic_solaris_logo),
+                                    contentDescription = "Solaris",
                                     modifier = Modifier.size(36.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.size(16.dp))
                             Text(
-                                text = "Grimoire is Locked",
+                                text = "Solaris is Locked",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = OrbitForeground
@@ -983,9 +968,9 @@ fun TimetableApp(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Unlock Grimoire",
+                                    text = "Unlock Solaris",
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF10160C)
+                                    color = Color(0xFFFFFDF9)
                                 )
                             }
                         }

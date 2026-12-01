@@ -206,7 +206,7 @@ class TimetableWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Grimoire",
+                    text = "Solaris",
                     style = TextStyle(
                         color = ColorProvider(Color.White, Color.White),
                         fontSize = 13.sp,
@@ -329,7 +329,7 @@ class TimetableWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Grimoire",
+                    text = "Solaris",
                     style = TextStyle(
                         color = ColorProvider(Color.White, Color.White),
                         fontSize = 14.sp,

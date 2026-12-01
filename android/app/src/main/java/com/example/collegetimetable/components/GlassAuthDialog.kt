@@ -49,6 +49,8 @@ import com.example.collegetimetable.GlassDialogShape
 import com.example.collegetimetable.GlassErrorColor
 import com.example.collegetimetable.GlassInputShape
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.GlassPillShape
 import com.example.collegetimetable.OnGlassErrorColor
 import com.example.collegetimetable.SecurityManager
@@ -166,7 +168,7 @@ fun GlassAuthDialog(
                         Text(
                             text = "Sync timetable with Web website",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.75f)
+                            color = OrbitForeground.copy(alpha = 0.75f)
                         )
                     }
                 }
@@ -177,8 +179,8 @@ fun GlassAuthDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White.copy(alpha = 0.12f))
-                            .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+                            .background(OrbitForeground.copy(alpha = 0.12f))
+                            .border(1.dp, OrbitForeground.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
                             .padding(16.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -192,12 +194,12 @@ fun GlassAuthDialog(
                                 text = currentUser.email ?: "Logged In Student",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                             Text(
                                 text = "Real-time live sync is active between Android & Web.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.75f)
+                                color = OrbitForeground.copy(alpha = 0.75f)
                             )
                         }
                     }
@@ -228,7 +230,7 @@ fun GlassAuthDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(GlassInputShape)
-                            .background(Color.White)
+                            .background(OrbitForeground)
                             .clickable { launchGoogleSignIn() }
                             .padding(vertical = 12.dp),
                         contentAlignment = Alignment.Center
@@ -249,8 +251,8 @@ fun GlassAuthDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(GlassInputShape)
-                                .background(Color.White.copy(alpha = 0.12f))
-                                .border(1.dp, Color.White.copy(alpha = 0.25f), GlassInputShape)
+                                .background(OrbitForeground.copy(alpha = 0.12f))
+                                .border(1.dp, OrbitForeground.copy(alpha = 0.25f), GlassInputShape)
                                 .clickable {
                                     SecurityManager.promptBiometricUnlock(
                                         activity = context,
@@ -278,7 +280,7 @@ fun GlassAuthDialog(
                                     text = "Sign in with Device Biometrics 🔑",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = OrbitForeground
                                 )
                             }
                         }
@@ -289,14 +291,14 @@ fun GlassAuthDialog(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(modifier = Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = 0.2f)))
+                        Box(modifier = Modifier.weight(1f).height(1.dp).background(OrbitForeground.copy(alpha = 0.2f)))
                         Text(
                             text = " OR ",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.5f),
+                            color = OrbitForeground.copy(alpha = 0.5f),
                             modifier = Modifier.padding(horizontal = 8.dp)
                         )
-                        Box(modifier = Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = 0.2f)))
+                        Box(modifier = Modifier.weight(1f).height(1.dp).background(OrbitForeground.copy(alpha = 0.2f)))
                     }
 
                     // Email Form Inputs
@@ -386,7 +388,7 @@ fun GlassAuthDialog(
                         ) {
                             Text(
                                 text = if (isLoading) "Signing in..." else if (isSignUp) "Sign Up" else "Sign In",
-                                color = Color.White,
+                                color = OrbitForeground,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.bodyMedium
                             )

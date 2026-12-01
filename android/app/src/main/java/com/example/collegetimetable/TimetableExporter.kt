@@ -19,7 +19,7 @@ object TimetableExporter {
         val sb = StringBuilder()
         sb.append("BEGIN:VCALENDAR\n")
         sb.append("VERSION:2.0\n")
-        sb.append("PRODID:-//Grimoire//NONSGML v1.0//EN\n")
+        sb.append("PRODID:-//Solaris//NONSGML v1.0//EN\n")
 
         val today = LocalDate.now()
 
@@ -209,7 +209,7 @@ object TimetableExporter {
                 putExtra(Intent.EXTRA_SUBJECT, fileName)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(intent, "Save / Export Grimoire Data"))
+            context.startActivity(Intent.createChooser(intent, "Save / Export Solaris Data"))
             true
         } catch (_: Exception) {
             false

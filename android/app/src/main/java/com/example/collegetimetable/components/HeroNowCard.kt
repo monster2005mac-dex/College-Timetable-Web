@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.collegetimetable.GlassCardShape
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.GlassPillShape
 import com.example.collegetimetable.GlassSuccessColor
 import com.example.collegetimetable.HeroStatus
@@ -110,7 +112,7 @@ fun HeroNowCard(
                             text = "${status.formattedRemaining} left",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            color = OrbitForeground
                         )
                     }
 
@@ -121,7 +123,7 @@ fun HeroNowCard(
                         text = status.entry.subject,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                        color = OrbitForeground
                     )
 
                     Row(
@@ -132,32 +134,32 @@ fun HeroNowCard(
                             Icon(
                                 imageVector = Icons.Default.LocationOn,
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.8f),
+                                tint = OrbitForeground.copy(alpha = 0.8f),
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Room ${status.entry.room}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.9f)
+                                color = OrbitForeground.copy(alpha = 0.9f)
                             )
                         }
 
                         if (status.entry.teacher.isNotEmpty()) {
                             if (status.entry.room.isNotEmpty()) {
-                                Text(" • ", color = Color.White.copy(alpha = 0.5f))
+                                Text(" • ", color = OrbitForeground.copy(alpha = 0.5f))
                             }
                             Icon(
                                 imageVector = Icons.Default.Person,
                                 contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.8f),
+                                tint = OrbitForeground.copy(alpha = 0.8f),
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = status.entry.teacher,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.9f)
+                                color = OrbitForeground.copy(alpha = 0.9f)
                             )
                         }
                     }
@@ -170,7 +172,7 @@ fun HeroNowCard(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.2f))
+                            .background(OrbitForeground.copy(alpha = 0.2f))
                     ) {
                         Box(
                             modifier = Modifier
@@ -181,7 +183,7 @@ fun HeroNowCard(
                                     Brush.horizontalGradient(
                                         colors = listOf(
                                             classAccent,
-                                            Color.White
+                                            OrbitForeground
                                         )
                                     )
                                 )
@@ -198,20 +200,20 @@ fun HeroNowCard(
                             text = formatTime(status.entry.startMin, is24Hour),
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.75f)
+                            color = OrbitForeground.copy(alpha = 0.75f)
                         )
                         Text(
                             text = "${(status.progressFraction * 100).toInt()}% Done",
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White.copy(alpha = 0.9f)
+                            color = OrbitForeground.copy(alpha = 0.9f)
                         )
                         Text(
                             text = formatTime(status.entry.endMin, is24Hour),
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.75f)
+                            color = OrbitForeground.copy(alpha = 0.75f)
                         )
                     }
                 }
@@ -276,7 +278,7 @@ fun HeroNowCard(
                         Text(
                             text = "Starts in ${status.formattedUntilStart} (${formatTime(status.entry.startMin, is24Hour)})",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.85f)
+                            color = OrbitForeground.copy(alpha = 0.85f)
                         )
                     }
                 }
@@ -323,12 +325,12 @@ fun HeroNowCard(
                             text = "All clear for today",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            color = OrbitForeground
                         )
                         Text(
                             text = "You've finished all your classes for today. Take a breather.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.78f)
+                            color = OrbitForeground.copy(alpha = 0.78f)
                         )
                     }
                 }

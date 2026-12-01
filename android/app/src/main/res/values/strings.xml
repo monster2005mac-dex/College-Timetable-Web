@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Grimoire</string>
+    <string name="app_name">Solaris</string>
     <string name="shortcut_add_class_short">Add Slot</string>
     <string name="shortcut_add_class_long">Add Class Slot</string>
     <string name="shortcut_bunks_short">Bunk Tracker</string>

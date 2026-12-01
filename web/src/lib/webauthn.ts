@@ -88,7 +88,7 @@ export async function registerDeviceBiometrics(userId: string, email: string, di
   const credential = await navigator.credentials.create({
     publicKey: {
       challenge: createChallenge(),
-      rp: { name: "Grimoire", id: window.location.hostname },
+      rp: { name: "Solaris", id: window.location.hostname },
       user: {
         id: encodeUserId(userId),
         name: accountName,

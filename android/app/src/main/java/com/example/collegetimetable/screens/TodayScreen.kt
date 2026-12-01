@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.collegetimetable.ClassEntry
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.HeroStatus
 import com.example.collegetimetable.WeekInfo
 import com.example.collegetimetable.components.CurrentWeekStrip
@@ -157,7 +159,7 @@ fun TodayScreen(
                                     .padding(horizontal = 14.dp, vertical = 4.dp)
                             ) {
                                 Text(
-                                    text = "GRIMOIRE · CLOUD SYNC ACTIVE",
+                                    text = "SOLARIS · CLOUD SYNC ACTIVE",
                                     fontFamily = com.example.collegetimetable.OrbitMonoFamily,
                                     color = accentColor,
                                     fontSize = 9.sp,
@@ -236,7 +238,7 @@ fun TodayScreen(
                                         text = "Your schedule is clear! Tap below to add a lecture or lab slot.",
                                         style = MaterialTheme.typography.bodySmall,
                                         textAlign = TextAlign.Center,
-                                        color = Color.White.copy(alpha = 0.75f)
+                                        color = OrbitForeground.copy(alpha = 0.75f)
                                     )
 
                                     Spacer(modifier = Modifier.height(20.dp))
@@ -252,7 +254,7 @@ fun TodayScreen(
                                             Icon(
                                                 imageVector = Icons.Default.Add,
                                                 contentDescription = null,
-                                                tint = Color.White,
+                                                tint = Color(0xFFFFFDF9),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
@@ -260,7 +262,7 @@ fun TodayScreen(
                                                 text = "Add Class",
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color.White
+                                                color = Color(0xFFFFFDF9)
                                             )
                                         }
                                     }

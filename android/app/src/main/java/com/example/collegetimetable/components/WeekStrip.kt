@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.WeekInfo
 import dev.chrisbanes.haze.HazeState
 
@@ -83,7 +85,7 @@ fun CurrentWeekStrip(
                     text = "${weekInfo.monthYearLabel} • ${weekInfo.weekNumberLabel} ✨",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = OrbitForeground.copy(alpha = 0.9f),
                     letterSpacing = 0.5.sp
                 )
             }
@@ -147,7 +149,7 @@ fun CurrentWeekStrip(
                     val itemBorder by animateColorAsState(
                         targetValue = when {
                             isSelected -> accentColor
-                            dayInfo.isToday -> Color.White.copy(alpha = 0.6f)
+                            dayInfo.isToday -> OrbitForeground.copy(alpha = 0.6f)
                             else -> Color.Transparent
                         },
                         label = "strip_item_border"
@@ -172,7 +174,7 @@ fun CurrentWeekStrip(
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                            color = if (isSelected) Color.White else Color.White.copy(alpha = 0.75f)
+                            color = if (isSelected) OrbitForeground else OrbitForeground.copy(alpha = 0.75f)
                         )
 
                         Spacer(modifier = Modifier.height(2.dp))
@@ -192,7 +194,7 @@ fun CurrentWeekStrip(
                                 text = dayInfo.dateNumber.toString(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (dayInfo.isToday || isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (isSelected || dayInfo.isToday) Color.White else Color.White.copy(alpha = 0.9f)
+                                color = if (isSelected || dayInfo.isToday) OrbitForeground else OrbitForeground.copy(alpha = 0.9f)
                             )
                         }
 
@@ -248,7 +250,7 @@ fun CurrentWeekStrip(
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White.copy(alpha = 0.8f)
+                            color = OrbitForeground.copy(alpha = 0.8f)
                         )
                         Text(
                             text = "$todayCompletedCount of $todayTotalCount done (${(progressFraction * 100).toInt()}%)",
@@ -266,7 +268,7 @@ fun CurrentWeekStrip(
                             .fillMaxWidth()
                             .height(5.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.15f))
+                            .background(OrbitForeground.copy(alpha = 0.15f))
                     ) {
                         Box(
                             modifier = Modifier

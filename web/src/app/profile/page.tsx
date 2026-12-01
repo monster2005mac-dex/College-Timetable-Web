@@ -145,7 +145,7 @@ export default function ProfilePage() {
       <div className="profile-heading">
         <div className="eyebrow"><UserRound size={13} /> YOUR ACCOUNT</div>
         <h1>Make it <span>yours.</span></h1>
-        <p>Customize your profile and keep a copy of your Grimoire data.</p>
+        <p>Customize your profile and keep a copy of your Solaris data.</p>
       </div>
 
       <div className="profile-layout">
@@ -159,7 +159,7 @@ export default function ProfilePage() {
             )}
           </div>
           <div className="profile-preview-copy">
-            <div className="eyebrow">GRIMOIRE PROFILE</div>
+            <div className="eyebrow">SOLARIS PROFILE</div>
             <h2>{displayName}</h2>
             <p>{user.email}</p>
           </div>
@@ -169,7 +169,7 @@ export default function ProfilePage() {
         <section className="profile-form-card">
           <div className="profile-form-heading">
             <div className="profile-form-icon"><UserRound size={17} /></div>
-            <div><h2>Profile details</h2><p>Choose the name shown across Grimoire.</p></div>
+            <div><h2>Profile details</h2><p>Choose the name shown across Solaris.</p></div>
           </div>
 
           {message && <div className="profile-success" role="status"><CheckCircle2 size={15} />{message}</div>}
@@ -221,7 +221,7 @@ export default function ProfilePage() {
                 }}
               />
             </label>
-            <p className="profile-field-help"><Link2 size={12} /> In Google Drive, set General access to &quot;Anyone with the link&quot; and copy the file link. Anyone with that link can view the image; it is saved only to your profile in Grimoire.</p>
+            <p className="profile-field-help"><Link2 size={12} /> In Google Drive, set General access to &quot;Anyone with the link&quot; and copy the file link. Anyone with that link can view the image; it is saved only to your profile in Solaris.</p>
             <div className="profile-account"><span>Signed in as</span><strong>{user.email}</strong></div>
             <button type="submit" className="button-primary profile-save-button" disabled={isSaving}>
               {isSaving ? "Saving…" : driveUrl.trim() ? "Save profile photo" : "Remove profile photo"}

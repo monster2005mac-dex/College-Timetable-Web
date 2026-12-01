@@ -42,6 +42,8 @@ import com.example.collegetimetable.ClassEntry
 import com.example.collegetimetable.GlassCardShape
 import com.example.collegetimetable.GlassErrorColor
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.GlassPillShape
 import com.example.collegetimetable.GlassSuccessColor
 import com.example.collegetimetable.OnGlassErrorColor
@@ -115,7 +117,7 @@ fun AttendanceScreen(
                                 Text(
                                     text = "Target: ${targetPct.toInt()}% minimum",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.8f)
+                                    color = OrbitForeground.copy(alpha = 0.8f)
                                 )
                             }
                         }
@@ -139,17 +141,17 @@ fun AttendanceScreen(
                             text = "Target %:",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White.copy(alpha = 0.7f)
+                            color = OrbitForeground.copy(alpha = 0.7f)
                         )
                         listOf(75f, 80f, 85f).forEach { pct ->
                             val isSelected = targetPct == pct
                             Box(
                                 modifier = Modifier
                                     .clip(GlassPillShape)
-                                    .background(if (isSelected) accentColor else Color.White.copy(alpha = 0.12f))
+                                    .background(if (isSelected) accentColor else OrbitForeground.copy(alpha = 0.12f))
                                     .border(
                                         1.dp,
-                                        if (isSelected) Color.White else Color.White.copy(alpha = 0.2f),
+                                        if (isSelected) OrbitForeground else OrbitForeground.copy(alpha = 0.2f),
                                         GlassPillShape
                                     )
                                     .clickable { targetPct = pct }
@@ -159,7 +161,7 @@ fun AttendanceScreen(
                                     text = "${pct.toInt()}%",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = OrbitForeground
                                 )
                             }
                         }
@@ -180,7 +182,7 @@ fun AttendanceScreen(
                     Text(
                         text = "Add class slots to track subject attendance!",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.7f)
+                        color = OrbitForeground.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -211,7 +213,7 @@ fun AttendanceScreen(
                                 Text(
                                     text = "${record.attended} / ${record.totalConducted} attended",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.75f)
+                                    color = OrbitForeground.copy(alpha = 0.75f)
                                 )
                             }
 
@@ -231,7 +233,7 @@ fun AttendanceScreen(
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.15f))
+                                .background(OrbitForeground.copy(alpha = 0.15f))
                         ) {
                             Box(
                                 modifier = Modifier
@@ -290,7 +292,7 @@ fun AttendanceScreen(
                                         text = "No classes recorded yet",
                                         style = MaterialTheme.typography.bodySmall,
                                         fontSize = 11.sp,
-                                        color = Color.White.copy(alpha = 0.6f)
+                                        color = OrbitForeground.copy(alpha = 0.6f)
                                     )
                                 }
                             }
@@ -309,7 +311,7 @@ fun AttendanceScreen(
                                         }
                                         .padding(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
-                                    Text("+ Present", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                                    Text("+ Present", style = MaterialTheme.typography.labelSmall, color = OrbitForeground)
                                 }
 
                                 Box(
@@ -324,7 +326,7 @@ fun AttendanceScreen(
                                         }
                                         .padding(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
-                                    Text("+ Bunked", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                                    Text("+ Bunked", style = MaterialTheme.typography.labelSmall, color = OrbitForeground)
                                 }
                             }
                         }

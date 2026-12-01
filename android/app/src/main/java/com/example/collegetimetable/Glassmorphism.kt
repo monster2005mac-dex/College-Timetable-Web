@@ -62,7 +62,7 @@ val builtinWallpapers = listOf(
 data class DynamicWallpaperColors(
     val accent: Color = OrbitLime,
     val dominant: Color = OrbitBackground,
-    val onAccent: Color = Color(0xFF10160C)
+    val onAccent: Color = Color(0xFFFFFDF9)
 )
 
 /** Animated glowing light orbs background behind the glass for ultra-aesthetic 3D depth */
@@ -136,10 +136,10 @@ fun GlassPanel(
     shape: Shape = GlassCardShape,
     shadowElevation: Dp = 12.dp,
     glassColor: Color = OrbitSurfaceTop,
-    glassAlphaTop: Float = 0.88f,
-    glassAlphaBottom: Float = 0.72f,
-    borderAlphaTop: Float = 0.14f,
-    borderAlphaBottom: Float = 0.06f,
+    glassAlphaTop: Float = 0.98f,
+    glassAlphaBottom: Float = 0.94f,
+    borderAlphaTop: Float = 1f,
+    borderAlphaBottom: Float = 1f,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -158,7 +158,8 @@ fun GlassPanel(
     )
 
     val isApi31Plus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val fallbackTint = if (isApi31Plus) Color.Black.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.45f)
+    val fallbackTint = if (isApi31Plus) Color.Transparent else OrbitSurfaceTop.copy(alpha = 0.92f)
+    val resolvedBorderColor = if (glassColor == OrbitSurfaceTop) OrbitLine else glassColor.copy(alpha = 0.35f)
 
     var panelModifier = modifier
         .graphicsLayer {
@@ -168,8 +169,8 @@ fun GlassPanel(
         .shadow(
             elevation = currentShadow.dp,
             shape = shape,
-            ambientColor = Color.Black.copy(alpha = 0.6f),
-            spotColor = Color.Black.copy(alpha = 0.8f)
+            ambientColor = OrbitForeground.copy(alpha = 0.08f),
+            spotColor = OrbitForeground.copy(alpha = 0.10f)
         )
         .clip(shape)
 
@@ -188,25 +189,23 @@ fun GlassPanel(
                 shape = shape,
                 style = HazeStyle(
                     tint = fallbackTint,
-                    blurRadius = 24.dp
+                    blurRadius = 16.dp
                 )
             )
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        glassColor.copy(alpha = glassAlphaTop),
-                        glassColor.copy(alpha = glassAlphaBottom)
+                        glassColor.copy(alpha = if (glassColor == OrbitSurfaceTop) 0.98f else glassAlphaTop.coerceAtMost(0.24f)),
+                        glassColor.copy(alpha = if (glassColor == OrbitSurfaceTop) 0.95f else glassAlphaBottom.coerceAtMost(0.14f))
                     )
                 )
             )
+            .background(
+                if (glassColor == OrbitSurfaceTop) Color.Transparent else OrbitSurfaceTop.copy(alpha = 0.76f)
+            )
             .border(
                 width = 1.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = borderAlphaTop),
-                        Color.White.copy(alpha = borderAlphaBottom)
-                    )
-                ),
+                color = resolvedBorderColor,
                 shape = shape
             ),
         content = content

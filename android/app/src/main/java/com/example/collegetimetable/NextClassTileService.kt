@@ -65,7 +65,7 @@ class NextClassTileService : TileService() {
             }
             else -> {
                 tile.state = Tile.STATE_INACTIVE
-                tile.label = "Grimoire"
+                tile.label = "Solaris"
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     tile.subtitle = "No upcoming classes"
                 }

@@ -63,6 +63,8 @@ import com.example.collegetimetable.ExamEntry
 import com.example.collegetimetable.FirestoreSyncManager
 import com.example.collegetimetable.GlassErrorColor
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.TimetableExporter
 import com.example.collegetimetable.UserProfile
 import com.example.collegetimetable.parseDriveImageLink
@@ -119,11 +121,11 @@ fun ProfileScreen(
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = accentColor,
-        unfocusedBorderColor = Color.White.copy(alpha = 0.24f),
+        unfocusedBorderColor = OrbitForeground.copy(alpha = 0.24f),
         focusedLabelColor = accentColor,
-        unfocusedLabelColor = Color.White.copy(alpha = 0.7f),
-        focusedTextColor = Color.White,
-        unfocusedTextColor = Color.White,
+        unfocusedLabelColor = OrbitForeground.copy(alpha = 0.7f),
+        focusedTextColor = OrbitForeground,
+        unfocusedTextColor = OrbitForeground,
         cursorColor = accentColor
     )
 
@@ -145,14 +147,14 @@ fun ProfileScreen(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
-                tint = Color.White.copy(alpha = 0.85f),
+                tint = OrbitForeground.copy(alpha = 0.85f),
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = "Back",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.85f),
+                color = OrbitForeground.copy(alpha = 0.85f),
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -179,12 +181,12 @@ fun ProfileScreen(
                 text = "Make it yours.",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.White
+                color = OrbitForeground
             )
             Text(
-                text = "Customize your profile and keep a copy of your Grimoire data.",
+                text = "Customize your profile and keep a copy of your Solaris data.",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.72f)
+                color = OrbitForeground.copy(alpha = 0.72f)
             )
         }
 
@@ -213,7 +215,7 @@ fun ProfileScreen(
                             Icon(
                                 imageVector = Icons.Default.CloudSync,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = OrbitForeground,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -223,12 +225,12 @@ fun ProfileScreen(
                                 text = "Sign in to sync your profile",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                             Text(
-                                text = "Connect your Grimoire account to customize your name, photo, and cloud backup.",
+                                text = "Connect your Solaris account to customize your name, photo, and cloud backup.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.72f)
+                                color = OrbitForeground.copy(alpha = 0.72f)
                             )
                         }
                     }
@@ -239,7 +241,7 @@ fun ProfileScreen(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Sign In / Sync Account", fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("Sign In / Sync Account", fontWeight = FontWeight.Bold, color = OrbitForeground)
                     }
                 }
             }
@@ -265,7 +267,7 @@ fun ProfileScreen(
                             style = Stroke(width = 1.5.dp.toPx())
                         )
                         drawCircle(
-                            color = Color.White.copy(alpha = 0.08f),
+                            color = OrbitForeground.copy(alpha = 0.08f),
                             radius = size.minDimension * 0.62f,
                             center = center,
                             style = Stroke(width = 1.dp.toPx())
@@ -310,14 +312,14 @@ fun ProfileScreen(
                                         text = avatarInitial,
                                         style = MaterialTheme.typography.headlineMedium,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color.White
+                                        color = OrbitForeground
                                     )
                                 }
                             }
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "GRIMOIRE PROFILE",
+                                    text = "SOLARIS PROFILE",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = accentColor,
                                     fontWeight = FontWeight.Bold,
@@ -327,21 +329,21 @@ fun ProfileScreen(
                                     text = displayName,
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White,
+                                    color = OrbitForeground,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = currentUser.email ?: "",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.72f),
+                                    color = OrbitForeground.copy(alpha = 0.72f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
 
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                        HorizontalDivider(color = OrbitForeground.copy(alpha = 0.12f))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -359,14 +361,14 @@ fun ProfileScreen(
                                 Text(
                                     text = "ACCOUNT ACTIVE",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.8f),
+                                    color = OrbitForeground.copy(alpha = 0.8f),
                                     letterSpacing = 1.sp
                                 )
                             }
                             Text(
                                 text = "PROFILE / 01",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.5f),
+                                color = OrbitForeground.copy(alpha = 0.5f),
                                 letterSpacing = 1.sp
                             )
                         }
@@ -395,7 +397,7 @@ fun ProfileScreen(
                     Text(
                         text = msg,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White
+                        color = OrbitForeground
                     )
                 }
             }
@@ -412,7 +414,7 @@ fun ProfileScreen(
                     Text(
                         text = err,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White
+                        color = OrbitForeground
                     )
                 }
             }
@@ -442,7 +444,7 @@ fun ProfileScreen(
                             Icon(
                                 imageVector = Icons.Default.Person,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = OrbitForeground,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -452,12 +454,12 @@ fun ProfileScreen(
                                 text = "Profile details",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                             Text(
-                                text = "Choose the name shown across Grimoire.",
+                                text = "Choose the name shown across Solaris.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.68f)
+                                color = OrbitForeground.copy(alpha = 0.68f)
                             )
                         }
                     }
@@ -507,11 +509,11 @@ fun ProfileScreen(
                         Text(
                             text = if (isSavingName) "Saving…" else "Save name",
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = OrbitForeground
                         )
                     }
 
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
+                    HorizontalDivider(color = OrbitForeground.copy(alpha = 0.14f))
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
@@ -525,7 +527,7 @@ fun ProfileScreen(
                             Icon(
                                 imageVector = Icons.Default.Image,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = OrbitForeground,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -535,12 +537,12 @@ fun ProfileScreen(
                                 text = "Profile photo",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                             Text(
                                 text = "Use an image shared from Google Drive.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.68f)
+                                color = OrbitForeground.copy(alpha = 0.68f)
                             )
                         }
                     }
@@ -555,7 +557,7 @@ fun ProfileScreen(
                             }
                         },
                         label = { Text("Google Drive image link") },
-                        placeholder = { Text("https://drive.google.com/file/d/...", color = Color.White.copy(alpha = 0.4f)) },
+                        placeholder = { Text("https://drive.google.com/file/d/...", color = OrbitForeground.copy(alpha = 0.4f)) },
                         singleLine = true,
                         colors = fieldColors,
                         shape = RoundedCornerShape(14.dp),
@@ -566,16 +568,16 @@ fun ProfileScreen(
                         Icon(
                             imageVector = Icons.Default.Link,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.65f),
+                            tint = OrbitForeground.copy(alpha = 0.65f),
                             modifier = Modifier
                                 .padding(top = 2.dp)
                                 .size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "In Google Drive, set General access to \"Anyone with the link\" and copy the file link. It is saved only to your profile in Grimoire.",
+                            text = "In Google Drive, set General access to \"Anyone with the link\" and copy the file link. It is saved only to your profile in Solaris.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.65f),
+                            color = OrbitForeground.copy(alpha = 0.65f),
                             fontSize = 11.sp
                         )
                     }
@@ -588,13 +590,13 @@ fun ProfileScreen(
                         Text(
                             text = "Signed in as",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.65f)
+                            color = OrbitForeground.copy(alpha = 0.65f)
                         )
                         Text(
                             text = currentUser.email ?: "",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White
+                            color = OrbitForeground
                         )
                     }
 
@@ -634,7 +636,7 @@ fun ProfileScreen(
                                 else -> "Remove profile photo"
                             },
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = OrbitForeground
                         )
                     }
                 }
@@ -658,12 +660,12 @@ fun ProfileScreen(
                     text = "Save all your data",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OrbitForeground
                 )
                 Text(
                     text = "Download your profile, schedule, attendance, and exam details as a private JSON file.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.72f)
+                    color = OrbitForeground.copy(alpha = 0.72f)
                 )
                 OutlinedButton(
                     onClick = {
@@ -693,14 +695,14 @@ fun ProfileScreen(
                     Icon(
                         imageVector = Icons.Default.Download,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = OrbitForeground,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (isExporting) "Preparing export…" else "Download all data",
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = OrbitForeground
                     )
                 }
             }

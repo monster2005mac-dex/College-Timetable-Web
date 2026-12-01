@@ -78,7 +78,7 @@ export default function NotesPage() {
     <div className="space-y-6 py-4 max-w-4xl mx-auto">
       <section className="glass-panel p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="eyebrow"><CheckSquare size={13} /> GRIMOIRE NOTES</div>
+          <div className="eyebrow"><CheckSquare size={13} /> SOLARIS NOTES</div>
           <h1 className="text-2xl font-extrabold text-white mt-1">Tasks &amp; study notes</h1>
           <p className="text-xs text-white/70">Keep homework, lab links, and exam prep synced across Web &amp; Android.</p>
         </div>

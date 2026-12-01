@@ -27,10 +27,11 @@ const navigation = [
 ];
 
 const ACCENT_HEX: Record<string, string> = {
-  lime: "#b7f479",
-  blue: "#90dbff",
-  peach: "#ffbd88",
-  violet: "#c7b8ff",
+  lime: "#C85A32",
+  terracotta: "#C85A32",
+  blue: "#2E6F9E",
+  peach: "#D9822B",
+  violet: "#6B5CA5",
 };
 
 export default function SiteHeader() {
@@ -62,7 +63,7 @@ export default function SiteHeader() {
       setProfileImageUrl(profile.profileImageUrl ?? "");
       setFailedImageUrl("");
       const hex = profile.accentTheme ? ACCENT_HEX[profile.accentTheme] : undefined;
-      document.documentElement.style.setProperty("--lime", hex ?? "#b7f479");
+      document.documentElement.style.setProperty("--accent", hex ?? "#C85A32");
     });
   }, [user]);
 
@@ -76,16 +77,15 @@ export default function SiteHeader() {
 
   return (
     <header className="site-header">
-      <Link href="/" className="brand" aria-label="Grimoire home">
+      <Link href="/" className="brand" aria-label="Solaris home">
         <span className="brand-mark brand-logo-mark" aria-hidden="true">
-          <span className="brand-orbit"><i /></span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4.5 8.2C4.5 7.5 5.1 7 5.8 7C8.2 7 10.4 7.8 12 9.2C13.6 7.8 15.8 7 18.2 7C18.9 7 19.5 7.5 19.5 8.2V17.4C19.5 18 19 18.5 18.4 18.5C16 18.5 13.8 19.1 12 20.4C10.2 19.1 8 18.5 5.6 18.5C5 18.5 4.5 18 4.5 17.4V8.2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M12 9.2V20.4" stroke="#EDF1E9" strokeWidth="1.3" strokeLinecap="round" />
-            <path d="M12 2.6L12.9 4.9L15.2 5.8L12.9 6.7L12 9L11.1 6.7L8.8 5.8L11.1 4.9L12 2.6Z" fill="currentColor" />
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M5.5 21.5H26.5" stroke="#1B1917" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M9.5 21.5C9.5 17.9 12.4 15 16 15C19.6 15 22.5 17.9 22.5 21.5" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M16 7.5V11.2M9.6 10.6L11.8 12.8M22.4 10.6L20.2 12.8" stroke="#D9822B" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </span>
-        <span className="brand-name">GRIMOIRE</span>
+        <span className="brand-name">SOLARIS</span>
         <span className="brand-platform">WEB</span>
       </Link>
 

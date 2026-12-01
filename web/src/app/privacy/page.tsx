@@ -7,7 +7,7 @@ export default function PrivacyPage() {
       <section className="space-y-3 text-sm text-white/80">
         <h2 className="text-[#b7f479] font-bold text-lg">1. Data Storage &amp; Encryption</h2>
         <p>
-          Grimoire respects your privacy. Your schedule data, attendance records, and exam deadlines are stored securely in Cloud Firestore under strict per-user security rules (`request.auth.uid == userId`).
+          Solaris respects your privacy. Your schedule data, attendance records, and exam deadlines are stored securely in Cloud Firestore under strict per-user security rules (`request.auth.uid == userId`).
         </p>
       </section>
 

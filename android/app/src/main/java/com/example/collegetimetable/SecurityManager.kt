@@ -26,7 +26,7 @@ object SecurityManager {
 
     fun promptBiometricUnlock(
         activity: FragmentActivity,
-        title: String = "Unlock Grimoire",
+        title: String = "Unlock Solaris",
         subtitle: String = "Use your phone fingerprint, face, or screen lock",
         onSuccess: () -> Unit,
         onError: (String) -> Unit

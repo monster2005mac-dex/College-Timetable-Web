@@ -51,6 +51,8 @@ import com.example.collegetimetable.GlassCardShape
 import com.example.collegetimetable.GlassDialogShape
 import com.example.collegetimetable.GlassErrorColor
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.GlassPillShape
 import com.example.collegetimetable.GlassSuccessColor
 import com.example.collegetimetable.GlassWarningColor
@@ -117,7 +119,7 @@ fun ExamsScreen(
                                 Text(
                                     text = "${exams.size} Upcoming Deadlines",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.8f)
+                                    color = OrbitForeground.copy(alpha = 0.8f)
                                 )
                             }
                         }
@@ -139,7 +141,7 @@ fun ExamsScreen(
                                 Icon(
                                     imageVector = Icons.Default.Add,
                                     contentDescription = "Add Exam",
-                                    tint = Color.White,
+                                    tint = OrbitForeground,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -147,7 +149,7 @@ fun ExamsScreen(
                                     text = "Add",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = OrbitForeground
                                 )
                             }
                         }
@@ -167,7 +169,7 @@ fun ExamsScreen(
                         Text(
                             text = "No upcoming exams or assignments! Tap + Add to record one.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.7f),
+                            color = OrbitForeground.copy(alpha = 0.7f),
                             textAlign = TextAlign.Center
                         )
                     }
@@ -238,14 +240,14 @@ fun ExamsScreen(
                                 Text(
                                     text = "${exam.type.label} • ${exam.subject}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.8f)
+                                    color = OrbitForeground.copy(alpha = 0.8f)
                                 )
 
                                 Text(
                                     text = "Date: ${exam.dateIso}",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontSize = 11.sp,
-                                    color = Color.White.copy(alpha = 0.6f)
+                                    color = OrbitForeground.copy(alpha = 0.6f)
                                 )
                             }
                         }
@@ -330,8 +332,8 @@ fun GlassExamDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.12f))
-                        .border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                        .background(OrbitForeground.copy(alpha = 0.12f))
+                        .border(1.dp, OrbitForeground.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
                         .clickable { pickDate() }
                         .padding(14.dp)
                 ) {
@@ -339,7 +341,7 @@ fun GlassExamDialog(
                         Icon(
                             imageVector = Icons.Default.CalendarMonth,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = OrbitForeground,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -347,7 +349,7 @@ fun GlassExamDialog(
                             text = "Due Date: $dateIso",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = OrbitForeground
                         )
                     }
                 }
@@ -357,7 +359,7 @@ fun GlassExamDialog(
                     text = "Priority Level",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.8f)
+                    color = OrbitForeground.copy(alpha = 0.8f)
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -366,10 +368,10 @@ fun GlassExamDialog(
                         Box(
                             modifier = Modifier
                                 .clip(GlassPillShape)
-                                .background(if (isSelected) accentColor else Color.White.copy(alpha = 0.1f))
+                                .background(if (isSelected) accentColor else OrbitForeground.copy(alpha = 0.1f))
                                 .border(
                                     1.dp,
-                                    if (isSelected) Color.White else Color.White.copy(alpha = 0.2f),
+                                    if (isSelected) OrbitForeground else OrbitForeground.copy(alpha = 0.2f),
                                     GlassPillShape
                                 )
                                 .clickable { priority = p }
@@ -379,7 +381,7 @@ fun GlassExamDialog(
                                 text = p.name,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                         }
                     }
@@ -417,7 +419,7 @@ fun GlassExamDialog(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = onDismiss) {
-                            Text("Cancel", color = Color.White.copy(alpha = 0.7f))
+                            Text("Cancel", color = OrbitForeground.copy(alpha = 0.7f))
                         }
                         Box(
                             modifier = Modifier
@@ -430,7 +432,7 @@ fun GlassExamDialog(
                                 }
                                 .padding(horizontal = 18.dp, vertical = 8.dp)
                         ) {
-                            Text("Save", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                            Text("Save", color = OrbitForeground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }

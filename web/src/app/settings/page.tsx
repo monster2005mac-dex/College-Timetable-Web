@@ -134,7 +134,7 @@ export default function SettingsPage() {
     try {
       await clearUserFirestoreData(user.uid);
       setIsClearDialogOpen(false);
-      setClearDataMessage("Your Grimoire data has been removed from Firestore. Your account is still active.");
+      setClearDataMessage("Your Solaris data has been removed from Firestore. Your account is still active.");
     } catch {
       setClearDataError("We couldn’t clear all of your cloud data. Check your connection and try again.");
     } finally {
@@ -181,14 +181,14 @@ export default function SettingsPage() {
       <section className="glass-panel p-6 space-y-4">
         <div>
           <h2 className="text-lg font-bold text-white">Synced accent theme</h2>
-          <p className="text-xs text-white/70 mt-1">Synced live across Grimoire Web and Android.</p>
+          <p className="text-xs text-white/70 mt-1">Synced live across Solaris Web and Android.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {[
-            { key: "lime", label: "Lime", hex: "#b7f479" },
-            { key: "blue", label: "Ice Blue", hex: "#90dbff" },
-            { key: "peach", label: "Peach", hex: "#ffbd88" },
-            { key: "violet", label: "Violet", hex: "#c7b8ff" },
+            { key: "lime", label: "Terracotta", hex: "#C85A32" },
+            { key: "blue", label: "Cobalt", hex: "#2E6F9E" },
+            { key: "peach", label: "Amber", hex: "#D9822B" },
+            { key: "violet", label: "Plum", hex: "#6B5CA5" },
           ].map((item) => (
             <button
               key={item.key}

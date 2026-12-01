@@ -69,6 +69,8 @@ import com.example.collegetimetable.AuthManager
 import com.example.collegetimetable.ClassEntry
 import com.example.collegetimetable.GlassErrorColor
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.GrimoireAccent
 import com.example.collegetimetable.OnGlassErrorColor
 import com.example.collegetimetable.OrbitLine
@@ -132,7 +134,7 @@ fun SettingsScreen(
         val profileDisplayName = userProfile.displayName.ifBlank {
             currentUser?.displayName?.takeIf { it.isNotBlank() }
                 ?: currentUser?.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
-                ?: "Grimoire Profile"
+                ?: "Solaris Profile"
         }
         val profileImage = userProfile.profileImageUrl.ifBlank {
             currentUser?.photoUrl?.toString().orEmpty()
@@ -170,13 +172,13 @@ fun SettingsScreen(
                             text = profileDisplayName.firstOrNull()?.uppercaseChar()?.toString() ?: "S",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            color = OrbitForeground
                         )
                     } else {
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = OrbitForeground,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -194,7 +196,7 @@ fun SettingsScreen(
                         text = if (currentUser != null) "Edit name, Drive photo & JSON export" else "View profile & export your data",
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
-                        color = Color.White.copy(alpha = 0.75f)
+                        color = OrbitForeground.copy(alpha = 0.75f)
                     )
                 }
             }
@@ -240,7 +242,7 @@ fun SettingsScreen(
                         text = if (currentUser != null) "Synced as ${currentUser.email} ⚡" else "Tap to sign in & sync with Web website",
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
-                        color = if (currentUser != null) accentColor else Color.White.copy(alpha = 0.75f)
+                        color = if (currentUser != null) accentColor else OrbitForeground.copy(alpha = 0.75f)
                     )
                 }
             }
@@ -297,7 +299,7 @@ fun SettingsScreen(
                                 fontSize = 11.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                color = Color.White.copy(alpha = 0.75f)
+                                color = OrbitForeground.copy(alpha = 0.75f)
                             )
                         }
                     }
@@ -308,10 +310,10 @@ fun SettingsScreen(
                         checked = remindersEnabled,
                         onCheckedChange = onRemindersToggled,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
+                            checkedThumbColor = OrbitForeground,
                             checkedTrackColor = accentColor,
-                            uncheckedThumbColor = Color.White.copy(alpha = 0.6f),
-                            uncheckedTrackColor = Color.White.copy(alpha = 0.2f)
+                            uncheckedThumbColor = OrbitForeground.copy(alpha = 0.6f),
+                            uncheckedTrackColor = OrbitForeground.copy(alpha = 0.2f)
                         )
                     )
                 }
@@ -322,7 +324,7 @@ fun SettingsScreen(
                         text = "Reminder Lead Time",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White.copy(alpha = 0.85f)
+                        color = OrbitForeground.copy(alpha = 0.85f)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -337,10 +339,10 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(if (isSelected) accentColor else Color.White.copy(alpha = 0.12f))
+                                    .background(if (isSelected) accentColor else OrbitForeground.copy(alpha = 0.12f))
                                     .border(
                                         width = 1.dp,
-                                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.2f),
+                                        color = if (isSelected) OrbitForeground else OrbitForeground.copy(alpha = 0.2f),
                                         shape = CircleShape
                                     )
                                     .clickable { onReminderLeadMinutesSelected(mins) }
@@ -351,7 +353,7 @@ fun SettingsScreen(
                                     style = MaterialTheme.typography.bodySmall,
                                     fontSize = 11.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = Color.White
+                                    color = OrbitForeground
                                 )
                             }
                         }
@@ -401,7 +403,7 @@ fun SettingsScreen(
                             text = "Select built-in theme or gallery photo",
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.75f)
+                            color = OrbitForeground.copy(alpha = 0.75f)
                         )
                     }
                 }
@@ -427,7 +429,7 @@ fun SettingsScreen(
                                     .clip(RoundedCornerShape(18.dp))
                                     .border(
                                         width = if (isSelected) 3.dp else 1.dp,
-                                        color = if (isSelected) accentColor else Color.White.copy(alpha = 0.3f),
+                                        color = if (isSelected) accentColor else OrbitForeground.copy(alpha = 0.3f),
                                         shape = RoundedCornerShape(18.dp)
                                     )
                             ) {
@@ -456,8 +458,8 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.12f))
-                        .border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                        .background(OrbitForeground.copy(alpha = 0.12f))
+                        .border(1.dp, OrbitForeground.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
                         .clickable(onClick = onPickGalleryWallpaperClicked)
                         .padding(14.dp),
                     contentAlignment = Alignment.Center
@@ -474,7 +476,7 @@ fun SettingsScreen(
                             text = "Choose Photo from Gallery",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = OrbitForeground
                         )
                     }
                 }
@@ -529,7 +531,7 @@ fun SettingsScreen(
                             fontSize = 11.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            color = Color.White.copy(alpha = 0.75f)
+                            color = OrbitForeground.copy(alpha = 0.75f)
                         )
                     }
                 }
@@ -540,10 +542,10 @@ fun SettingsScreen(
                     checked = is24Hour,
                     onCheckedChange = on24HourToggled,
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
+                        checkedThumbColor = OrbitForeground,
                         checkedTrackColor = accentColor,
-                        uncheckedThumbColor = Color.White.copy(alpha = 0.6f),
-                        uncheckedTrackColor = Color.White.copy(alpha = 0.2f)
+                        uncheckedThumbColor = OrbitForeground.copy(alpha = 0.6f),
+                        uncheckedTrackColor = OrbitForeground.copy(alpha = 0.2f)
                     )
                 )
             }
@@ -597,7 +599,7 @@ fun SettingsScreen(
                             fontSize = 11.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            color = Color.White.copy(alpha = 0.75f)
+                            color = OrbitForeground.copy(alpha = 0.75f)
                         )
                     }
                 }
@@ -608,10 +610,10 @@ fun SettingsScreen(
                     checked = weekStartsMonday,
                     onCheckedChange = onWeekStartsMondayToggled,
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
+                        checkedThumbColor = OrbitForeground,
                         checkedTrackColor = accentColor,
-                        uncheckedThumbColor = Color.White.copy(alpha = 0.6f),
-                        uncheckedTrackColor = Color.White.copy(alpha = 0.2f)
+                        uncheckedThumbColor = OrbitForeground.copy(alpha = 0.6f),
+                        uncheckedTrackColor = OrbitForeground.copy(alpha = 0.2f)
                     )
                 )
             }
@@ -636,9 +638,9 @@ fun SettingsScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Synced across Grimoire Web and Android.",
+                    text = "Synced across Solaris Web and Android.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.72f)
+                    color = OrbitForeground.copy(alpha = 0.72f)
                 )
                 Row(
                     modifier = Modifier
@@ -646,7 +648,7 @@ fun SettingsScreen(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val options = listOf("" to Color.White) + GrimoireAccent.entries.map { it.key to it.color }
+                    val options = listOf("" to OrbitForeground) + GrimoireAccent.entries.map { it.key to it.color }
                     options.forEach { (key, swatch) ->
                         val label = GrimoireAccent.fromKey(key)?.label ?: "Auto"
                         val isSelected = selectedAccentTheme == key
@@ -654,7 +656,7 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(if (isSelected) swatch.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.06f))
+                                .background(if (isSelected) swatch.copy(alpha = 0.22f) else OrbitForeground.copy(alpha = 0.06f))
                                 .border(1.dp, if (isSelected) swatch else OrbitLine, CircleShape)
                                 .clickable { onAccentThemeSelected(key) }
                                 .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -669,7 +671,7 @@ fun SettingsScreen(
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                         }
                     }
@@ -698,7 +700,7 @@ fun SettingsScreen(
                 Text(
                     text = "Copy a share code for classmates or import a timetable from JSON / code.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.72f)
+                    color = OrbitForeground.copy(alpha = 0.72f)
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -721,7 +723,7 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.Default.ContentCopy, contentDescription = null, tint = accentColor, modifier = Modifier.size(15.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Copy Code", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                        Text("Copy Code", style = MaterialTheme.typography.labelSmall, color = OrbitForeground)
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -729,7 +731,7 @@ fun SettingsScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(OrbitForeground.copy(alpha = 0.08f))
                             .border(1.dp, OrbitLine, RoundedCornerShape(14.dp))
                             .clickable {
                                 importInput = ""
@@ -738,9 +740,9 @@ fun SettingsScreen(
                             }
                             .padding(vertical = 10.dp)
                     ) {
-                        Icon(Icons.Default.Download, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Default.Download, contentDescription = null, tint = OrbitForeground, modifier = Modifier.size(15.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Import", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                        Text("Import", style = MaterialTheme.typography.labelSmall, color = OrbitForeground)
                     }
                 }
             }
@@ -790,12 +792,12 @@ fun SettingsScreen(
                         Text(
                             text = when {
                                 !biometricAvailable -> "Set up fingerprint or screen lock in phone settings"
-                                biometricLockEnabled -> "Locks Grimoire on launch & background"
+                                biometricLockEnabled -> "Locks Solaris on launch & background"
                                 else -> "Require fingerprint, face, or PIN to open"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.75f)
+                            color = OrbitForeground.copy(alpha = 0.75f)
                         )
                     }
                 }
@@ -811,7 +813,7 @@ fun SettingsScreen(
                             if (activity != null) {
                                 SecurityManager.promptBiometricUnlock(
                                     activity = activity,
-                                    title = "Enable Grimoire Lock",
+                                    title = "Enable Solaris Lock",
                                     subtitle = "Verify your fingerprint or screen lock to turn on App Lock",
                                     onSuccess = { onBiometricLockToggled(true) },
                                     onError = { err ->
@@ -822,16 +824,16 @@ fun SettingsScreen(
                         }
                     },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
+                        checkedThumbColor = OrbitForeground,
                         checkedTrackColor = accentColor,
-                        uncheckedThumbColor = Color.White.copy(alpha = 0.6f),
-                        uncheckedTrackColor = Color.White.copy(alpha = 0.2f)
+                        uncheckedThumbColor = OrbitForeground.copy(alpha = 0.6f),
+                        uncheckedTrackColor = OrbitForeground.copy(alpha = 0.2f)
                     )
                 )
             }
         }
 
-        // Open Grimoire Web Companion Card
+        // Open Solaris Web Companion Card
         GlassPanel(
             hazeState = hazeState,
             modifier = Modifier.fillMaxWidth(),
@@ -867,7 +869,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Open Grimoire Web",
+                        text = "Open Solaris Web",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -925,7 +927,7 @@ fun SettingsScreen(
                         text = if (currentUser != null) "Clear this device and your signed-in Firestore data" else "Clear all timetable data stored on this device",
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
-                        color = Color.White.copy(alpha = 0.8f)
+                        color = OrbitForeground.copy(alpha = 0.8f)
                     )
                 }
             }
@@ -936,13 +938,13 @@ fun SettingsScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            containerColor = Color(0xFF1E182A),
+            containerColor = OrbitSurfaceTop,
             title = {
                 Text(
                     text = "Reset Everything? ⚠️",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OrbitForeground
                 )
             },
             text = {
@@ -953,7 +955,7 @@ fun SettingsScreen(
                         "This clears classes, attendance, exams, and app settings stored on this device. Sign in to also clear your Firestore data."
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.85f)
+                    color = OrbitForeground.copy(alpha = 0.85f)
                 )
             },
             confirmButton = {
@@ -971,13 +973,13 @@ fun SettingsScreen(
                         text = if (isResettingData) "Clearing data…" else "Reset Everything ⚠️",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = OrbitForeground
                     )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }, enabled = !isResettingData) {
-                    Text("Cancel", color = Color.White.copy(alpha = 0.7f))
+                    Text("Cancel", color = OrbitForeground.copy(alpha = 0.7f))
                 }
             }
         )
@@ -986,13 +988,13 @@ fun SettingsScreen(
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
-            containerColor = Color(0xFF101517),
+            containerColor = OrbitSurfaceTop,
             title = {
                 Text(
                     text = "Import Timetable",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OrbitForeground
                 )
             },
             text = {
@@ -1000,7 +1002,7 @@ fun SettingsScreen(
                     Text(
                         text = "Paste a GRIMOIRE1:... share code or exported schedule JSON.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.75f)
+                        color = OrbitForeground.copy(alpha = 0.75f)
                     )
                     OutlinedTextField(
                         value = importInput,
@@ -1012,9 +1014,9 @@ fun SettingsScreen(
                         maxLines = 5,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = accentColor,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.24f),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            unfocusedBorderColor = OrbitForeground.copy(alpha = 0.24f),
+                            focusedTextColor = OrbitForeground,
+                            unfocusedTextColor = OrbitForeground
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -1040,12 +1042,12 @@ fun SettingsScreen(
                         }
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    Text("Import", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF10160C))
+                    Text("Import", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFFFFFDF9))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showImportDialog = false }) {
-                    Text("Cancel", color = Color.White.copy(alpha = 0.7f))
+                    Text("Cancel", color = OrbitForeground.copy(alpha = 0.7f))
                 }
             }
         )

@@ -4,11 +4,11 @@ import BiometricGate from "@/components/BiometricGate";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Grimoire — Your week, in orbit",
-  description: "A calmer, clearer way to map your classes, attendance, deadlines, and study week.",
+  title: "Solaris — Your week, in daylight",
+  description: "A warm, editorial planner for your classes, attendance, exams, and study focus.",
   openGraph: {
-    title: "Grimoire — Your week, in orbit",
-    description: "A thoughtful home for your classes, attendance, and everything you’re working toward.",
+    title: "Solaris — Your week, in daylight",
+    description: "A calm, tactile home for your classes, attendance, and everything you’re working toward.",
     type: "website",
   },
 };
@@ -17,7 +17,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#090c0e",
+  themeColor: "#FAF6EE",
 };
 
 export default function RootLayout({
@@ -32,7 +32,7 @@ export default function RootLayout({
           <SiteHeader />
           <main className="site-main">{children}</main>
           <footer className="site-footer">
-            <p>© {new Date().getFullYear()} GRIMOIRE · MADE FOR THE IN-BETWEEN</p>
+            <p>© {new Date().getFullYear()} SOLARIS · EDITORIAL STUDENT PLANNER</p>
             <div>
               <a href="/privacy">Privacy</a>
               <a href="/terms">Terms</a>

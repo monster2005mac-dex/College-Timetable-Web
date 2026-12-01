@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.collegetimetable.ClassEntry
 import com.example.collegetimetable.GlassPanel
+import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitSurfaceTop
 import com.example.collegetimetable.classColors
 import com.example.collegetimetable.dayShort
 import com.example.collegetimetable.entriesForDate
@@ -90,7 +92,7 @@ fun WeekGridScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.White.copy(alpha = 0.1f))
+                        .background(OrbitForeground.copy(alpha = 0.1f))
                         .padding(vertical = 10.dp)
                 ) {
                     Box(modifier = Modifier.width(50.dp)) // Time column spacer
@@ -103,7 +105,7 @@ fun WeekGridScreen(
                                 text = dayLabel,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = OrbitForeground
                             )
                         }
                     }
@@ -129,7 +131,7 @@ fun WeekGridScreen(
                                         text = formatTime(hour * 60, is24Hour),
                                         style = MaterialTheme.typography.bodySmall,
                                         fontSize = 9.sp,
-                                        color = Color.White.copy(alpha = 0.6f),
+                                        color = OrbitForeground.copy(alpha = 0.6f),
                                         modifier = Modifier.padding(top = 2.dp)
                                     )
                                 }
@@ -145,7 +147,7 @@ fun WeekGridScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(hourHeight * (endHour - startHour + 1))
-                                        .border(0.5.dp, Color.White.copy(alpha = 0.08f))
+                                        .border(0.5.dp, OrbitForeground.copy(alpha = 0.08f))
                                 ) {
                                     // Class blocks positioned vertically
                                     dayEntries.forEach { entry ->
@@ -174,7 +176,7 @@ fun WeekGridScreen(
                                                     style = MaterialTheme.typography.bodySmall,
                                                     fontSize = 10.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color.White,
+                                                    color = OrbitForeground,
                                                     maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
@@ -183,7 +185,7 @@ fun WeekGridScreen(
                                                         text = entry.room,
                                                         style = MaterialTheme.typography.bodySmall,
                                                         fontSize = 8.sp,
-                                                        color = Color.White.copy(alpha = 0.8f)
+                                                        color = OrbitForeground.copy(alpha = 0.8f)
                                                     )
                                                 }
                                             }
