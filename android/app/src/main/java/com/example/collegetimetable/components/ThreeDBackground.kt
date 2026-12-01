@@ -108,7 +108,7 @@ fun ThreeDInteractiveBackground(
                 z = (Math.random().toFloat() - 0.5f) * 400f,
                 speed = 0.5f + Math.random().toFloat() * 1.5f,
                 size = 3f + Math.random().toFloat() * 6f,
-                color = if (it % 2 == 0) accentColor else Color.White
+                color = if (it % 2 == 0) accentColor else Color(0xFFD9822B)
             )
         }
     }

@@ -92,19 +92,19 @@ export default function BiometricGate({ children }: { children: React.ReactNode 
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#090c0e] px-5 py-10">
         <section className="glass-panel w-full max-w-md space-y-6 p-8 text-center" aria-labelledby="biometric-lock-title">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#b7f479]/25 bg-[#b7f479]/10 text-[#b7f479]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 text-[var(--accent)]">
             <LockKeyhole size={25} aria-hidden="true" />
           </div>
           <div className="space-y-2">
             <h1 id="biometric-lock-title" className="text-2xl font-bold text-white">Welcome back</h1>
             <p className="text-sm text-white/65">Unlock this device&apos;s passkey with your fingerprint, face, or screen lock.</p>
           </div>
-          {error && <p className="rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200" role="alert">{error}</p>}
+          {error && <p className="rounded-xl border border-[#B43C32]/30 bg-[#B43C32]/10 p-3 text-sm text-[#B43C32]" role="alert">{error}</p>}
           <button
             type="button"
             onClick={unlock}
             disabled={isUnlocking}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#b7f479] px-5 py-3 font-bold text-black transition-colors hover:bg-white disabled:cursor-wait disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-bold text-[#FFFDF9] transition-colors hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
           >
             <Fingerprint size={19} aria-hidden="true" />
             {isUnlocking ? "Verifying…" : "Continue with device passkey"}

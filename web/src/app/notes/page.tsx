@@ -89,7 +89,7 @@ export default function NotesPage() {
               type="button"
               onClick={() => setFilterSubject(sub)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                filterSubject === sub ? "bg-[#b7f479] text-black" : "glass-panel text-white/75 hover:text-white"
+                filterSubject === sub ? "bg-[var(--accent)] text-[#FFFDF9]" : "glass-panel text-white/75 hover:text-white"
               }`}
             >
               {sub}
@@ -105,12 +105,12 @@ export default function NotesPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Task or note title…"
-            className="md:col-span-2 rounded-xl border border-white/15 bg-black/30 px-4 py-2.5 text-sm text-white outline-none focus:border-[#b7f479]"
+            className="md:col-span-2 rounded-xl border border-white/15 bg-black/30 px-4 py-2.5 text-sm text-white outline-none focus:border-[var(--accent)]"
           />
           <select
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="rounded-xl border border-white/15 bg-[#101517] px-3 py-2.5 text-sm text-white outline-none focus:border-[#b7f479]"
+            className="rounded-xl border border-white/15 bg-[#101517] px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--accent)]"
           >
             {subjects.map((sub) => (
               <option key={sub} value={sub}>{sub}</option>
@@ -123,7 +123,7 @@ export default function NotesPage() {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Details, chapter, or link (optional)…"
-            className="flex-1 rounded-xl border border-white/15 bg-black/30 px-4 py-2.5 text-sm text-white outline-none focus:border-[#b7f479]"
+            className="flex-1 rounded-xl border border-white/15 bg-black/30 px-4 py-2.5 text-sm text-white outline-none focus:border-[var(--accent)]"
           />
           <button
             type="submit"
@@ -152,7 +152,7 @@ export default function NotesPage() {
                   aria-label={note.isDone ? `Mark ${note.title} incomplete` : `Mark ${note.title} done`}
                   onClick={() => user && saveNoteEntry(user.uid, { ...note, isDone: !note.isDone, updatedAt: Date.now() })}
                   className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                    note.isDone ? "bg-[#b7f479] border-[#b7f479] text-black" : "border-white/30 text-transparent hover:border-[#b7f479]"
+                    note.isDone ? "bg-[var(--accent)] border-[var(--accent)] text-[#FFFDF9]" : "border-white/30 text-transparent hover:border-[var(--accent)]"
                   }`}
                 >
                   <Check size={14} />
@@ -170,7 +170,7 @@ export default function NotesPage() {
                 type="button"
                 aria-label={`Delete ${note.title}`}
                 onClick={() => user && deleteNoteEntry(user.uid, note.id)}
-                className="p-2 rounded-full text-red-300/80 hover:bg-red-500/15 hover:text-red-200"
+                className="p-2 rounded-full text-[#B43C32]/80 hover:bg-red-500/15 hover:text-[#B43C32]"
               >
                 <Trash2 size={15} />
               </button>

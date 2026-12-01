@@ -89,7 +89,7 @@ export default function AttendancePage() {
               onClick={() => setTargetPct(pct)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold ${
                 targetPct === pct
-                  ? "bg-[#b7f479] text-black"
+                  ? "bg-[var(--accent)] text-[#FFFDF9]"
                   : "glass-panel text-white/80"
               }`}
             >
@@ -143,7 +143,7 @@ export default function AttendancePage() {
                   </div>
                   <span
                     className={`text-2xl font-extrabold ${
-                      isSafe ? "text-green-400" : "text-red-400"
+                      isSafe ? "text-[#2E6F4E]" : "text-[#B43C32]"
                     }`}
                   >
                     {rec.percentage.toFixed(1)}%
@@ -154,7 +154,7 @@ export default function AttendancePage() {
                 <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
-                      isSafe ? "bg-[#b7f479]" : "bg-red-400"
+                      isSafe ? "bg-[var(--accent)]" : "bg-[#B43C32]"
                     }`}
                     style={{ width: `${Math.min(100, rec.percentage)}%` }}
                   />
@@ -165,8 +165,8 @@ export default function AttendancePage() {
                   <span
                     className={`text-xs px-3 py-1 rounded-full font-bold ${
                       isSafe
-                        ? "bg-green-500/20 text-green-300 border border-green-500/30"
-                        : "bg-red-500/20 text-red-300 border border-red-500/30"
+                        ? "bg-[#2E6F4E]/12 text-[#2E6F4E] border border-[#2E6F4E]/30"
+                        : "bg-[#B43C32]/12 text-[#B43C32] border border-[#B43C32]/30"
                     }`}
                   >
                     {bunkText}
@@ -175,13 +175,13 @@ export default function AttendancePage() {
                   <div className="flex space-x-2">
                     <button
                       onClick={() => handleUpdate(sub, 1, 0)}
-                      className="px-3 py-1.5 rounded-full bg-green-500/30 border border-green-400 text-xs font-bold text-white hover:bg-green-500/50"
+                      className="px-3 py-1.5 rounded-full bg-[#2E6F4E] border border-[#2E6F4E] text-xs font-bold text-[#FFFDF9] hover:opacity-90"
                     >
                       + Present
                     </button>
                     <button
                       onClick={() => handleUpdate(sub, 0, 1)}
-                      className="px-3 py-1.5 rounded-full bg-red-500/30 border border-red-400 text-xs font-bold text-white hover:bg-red-500/50"
+                      className="px-3 py-1.5 rounded-full bg-[#B43C32] border border-[#B43C32] text-xs font-bold text-[#FFFDF9] hover:opacity-90"
                     >
                       + Bunked
                     </button>

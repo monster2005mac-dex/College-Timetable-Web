@@ -154,7 +154,7 @@ export default function SettingsPage() {
         <h3 className="text-lg font-bold text-white">Cloud Account &amp; Sync</h3>
         <div className="p-4 rounded-xl bg-white/10 border border-white/20 flex items-center justify-between">
           <div>
-            <span className="text-xs text-[#b7f479] font-bold block">SIGNED IN USER</span>
+            <span className="text-xs text-[var(--accent)] font-bold block">SIGNED IN USER</span>
             <span className="text-sm font-bold text-white">{user?.email || "Student"}</span>
           </div>
           {user ? (
@@ -248,7 +248,7 @@ export default function SettingsPage() {
             onChange={(e) => { setImportInput(e.target.value); setImportError(""); setImportStatus(""); }}
             rows={3}
             placeholder="Paste GRIMOIRE1:... share code or schedule JSON…"
-            className="w-full rounded-xl border border-white/15 bg-black/30 p-3 text-xs text-white outline-none focus:border-[#b7f479]"
+            className="w-full rounded-xl border border-white/15 bg-black/30 p-3 text-xs text-white outline-none focus:border-[var(--accent)]"
           />
           <button
             type="button"
@@ -298,14 +298,14 @@ export default function SettingsPage() {
           >
             Import classes
           </button>
-          {importStatus && <p className="text-xs text-[#d7ffb5]" role="status">{importStatus}</p>}
-          {importError && <p className="text-xs text-red-300" role="alert">{importError}</p>}
+          {importStatus && <p className="text-xs text-[#2E6F4E]" role="status">{importStatus}</p>}
+          {importError && <p className="text-xs text-[#B43C32]" role="alert">{importError}</p>}
         </div>
       </section>
 
       <section className="glass-panel space-y-4 p-6" aria-labelledby="biometric-settings-title">
         <div className="flex items-start gap-3">
-          <div className="rounded-xl border border-[#b7f479]/25 bg-[#b7f479]/10 p-3 text-[#b7f479]" aria-hidden="true">
+          <div className="rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 p-3 text-[var(--accent)]" aria-hidden="true">
             <Fingerprint size={22} />
           </div>
           <div>
@@ -322,7 +322,7 @@ export default function SettingsPage() {
           onClick={updateBiometricLock}
           disabled={!user || !biometricSupported || isUpdatingBiometrics}
           aria-pressed={biometricEnabled}
-          className="rounded-full bg-[#b7f479] px-5 py-3 text-xs font-extrabold text-black transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-full bg-[var(--accent)] px-5 py-3 text-xs font-extrabold text-[#FFFDF9] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isUpdatingBiometrics
             ? "Updating…"
@@ -335,12 +335,12 @@ export default function SettingsPage() {
         <p className="text-[11px] leading-5 text-white/50">
           Your device keeps the passkey; this site stores only whether the lock is enabled. Passkeys are scoped to this site&apos;s domain by browser security, and turning off the lock here does not remove the passkey from your device&apos;s passkey manager. This is a convenience lock, not server-verified authentication.
         </p>
-        {biometricMessage && <p className="text-sm text-[#d7ffb5]" role="status">{biometricMessage}</p>}
-        {biometricError && <p className="text-sm text-red-200" role="alert">{biometricError}</p>}
+        {biometricMessage && <p className="text-sm text-[#2E6F4E]" role="status">{biometricMessage}</p>}
+        {biometricError && <p className="text-sm text-[#B43C32]" role="alert">{biometricError}</p>}
       </section>
 
-      {clearDataMessage && <p className="rounded-xl border border-[#b7f479]/30 bg-[#b7f479]/10 p-4 text-sm text-[#d7ffb5]" role="status">{clearDataMessage}</p>}
-      {clearDataError && <p className="rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-200" role="alert">{clearDataError}</p>}
+      {clearDataMessage && <p className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-4 text-sm text-[#2E6F4E]" role="status">{clearDataMessage}</p>}
+      {clearDataError && <p className="rounded-xl border border-[#B43C32]/30 bg-[#B43C32]/10 p-4 text-sm text-[#B43C32]" role="alert">{clearDataError}</p>}
 
       <section className="glass-panel border border-red-300/20 p-6 space-y-4" aria-labelledby="clear-cloud-data-title">
         <div>
@@ -358,7 +358,7 @@ export default function SettingsPage() {
             setIsClearDialogOpen(true);
           }}
           disabled={!user || isClearingData}
-          className="rounded-full border border-red-300/30 bg-red-500/10 px-5 py-3 text-xs font-bold text-red-100 transition-colors hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-full border border-[#B43C32]/30 bg-[#B43C32]/10 px-5 py-3 text-xs font-bold text-[#B43C32] transition-colors hover:bg-[#B43C32]/12 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Clear my Firestore data
         </button>
@@ -376,14 +376,14 @@ export default function SettingsPage() {
             if (!isClearingData) setIsClearDialogOpen(false);
           }}
         >
-          <section className="glass-panel space-y-5 border border-red-300/30 p-6">
+          <section className="glass-panel space-y-5 border border-[#B43C32]/30 p-6">
             <div>
               <h2 id="confirm-clear-title" className="text-xl font-bold text-white">Delete your cloud data?</h2>
               <p id="confirm-clear-description" className="mt-3 text-sm leading-6 text-white/75">
                 This permanently deletes your Firestore schedule, attendance, exams, and saved profile details for {user?.email || "this account"}. Your sign-in remains active. This cannot be undone.
               </p>
             </div>
-            {clearDataError && <p className="text-sm text-red-200" role="alert">{clearDataError}</p>}
+            {clearDataError && <p className="text-sm text-[#B43C32]" role="alert">{clearDataError}</p>}
             <div className="flex flex-wrap justify-end gap-3">
               <button type="button" autoFocus onClick={() => setIsClearDialogOpen(false)} disabled={isClearingData} className="rounded-full border border-white/20 px-5 py-3 text-xs font-semibold text-white disabled:opacity-50">Cancel</button>
               <button type="button" onClick={clearCloudData} disabled={isClearingData} className="rounded-full bg-red-500 px-5 py-3 text-xs font-bold text-white disabled:cursor-wait disabled:opacity-60">
@@ -412,7 +412,7 @@ export default function SettingsPage() {
             </div>
           ))}
         </div>
-        <p className="text-[11px] text-[#b7f479]">{user ? "Live Firestore listeners are enabled for your account collections." : "Sign in to enable realtime Firestore listeners."}</p>
+        <p className="text-[11px] text-[var(--accent)]">{user ? "Live Firestore listeners are enabled for your account collections." : "Sign in to enable realtime Firestore listeners."}</p>
       </section>
 
       {/* Calendar Export */}
@@ -423,7 +423,7 @@ export default function SettingsPage() {
         </p>
         <button
           onClick={() => exportTimetableIcs(entries)}
-          className="px-6 py-3 rounded-full bg-[#b7f479] text-black font-extrabold text-xs hover:bg-white transition-colors"
+          className="px-6 py-3 rounded-full bg-[var(--accent)] text-[#FFFDF9] font-extrabold text-xs hover:opacity-90 transition-colors"
         >
           Export .ics file
         </button>
@@ -439,7 +439,7 @@ export default function SettingsPage() {
           type="checkbox"
           checked={is24Hour}
           onChange={(e) => setIs24Hour(e.target.checked)}
-          className="w-5 h-5 accent-[#b7f479]"
+          className="w-5 h-5 accent-[var(--accent)]"
         />
       </div>
     </div>

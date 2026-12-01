@@ -276,7 +276,7 @@ export default function DaySchedule() {
 
       <section className="glass-panel p-4 flex flex-wrap items-center justify-between gap-3" aria-label="Focus timer">
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#b7f479]"><Timer size={15} /> FOCUS TIMER</span>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)]"><Timer size={15} /> FOCUS TIMER</span>
           <span className="font-mono text-lg font-extrabold text-white">
             {String(Math.floor(focusSecLeft / 60)).padStart(2, "0")}:{String(focusSecLeft % 60).padStart(2, "0")}
           </span>
@@ -287,7 +287,7 @@ export default function DaySchedule() {
               key={m}
               type="button"
               onClick={() => { setFocusRunning(false); setFocusMins(m); setFocusSecLeft(m * 60); }}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${focusMins === m ? "bg-[#b7f479] text-black" : "bg-white/10 text-white/75"}`}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${focusMins === m ? "bg-[var(--accent)] text-[#FFFDF9]" : "bg-white/10 text-white/75"}`}
             >
               {m}m
             </button>
@@ -295,7 +295,7 @@ export default function DaySchedule() {
           <button
             type="button"
             onClick={() => setFocusRunning((v) => !v)}
-            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#b7f479]/20 border border-[#b7f479]/40 text-xs font-bold text-[#b7f479]"
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--accent)]/20 border border-[var(--accent)]/40 text-xs font-bold text-[var(--accent)]"
           >
             {focusRunning ? <><Pause size={13} /> Pause</> : <><Play size={13} /> Start</>}
           </button>
@@ -311,7 +311,7 @@ export default function DaySchedule() {
       </section>
 
       {attendanceToast && (
-        <div className="rounded-xl border border-[#b7f479]/35 bg-[#b7f479]/10 px-4 py-2.5 text-xs font-bold text-[#d7ffb5]" role="status">
+        <div className="rounded-xl border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-4 py-2.5 text-xs font-bold text-[#2E6F4E]" role="status">
           {attendanceToast}
         </div>
       )}

@@ -50,7 +50,7 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="p-3 bg-red-500/20 border border-red-500 rounded-xl text-xs text-red-200">
+          <div className="p-3 bg-[#B43C32]/12 border border-red-500 rounded-xl text-xs text-[#B43C32]">
             {error}
           </div>
         )}
@@ -58,7 +58,7 @@ export default function LoginPage() {
         <div className="space-y-3">
           <button
             onClick={handleGoogleSignIn}
-            className="w-full py-3 px-4 rounded-xl bg-white text-black font-bold flex items-center justify-center space-x-3 hover:bg-gray-100 transition-colors text-sm"
+            className="w-full py-3 px-4 rounded-xl bg-white text-[#FFFDF9] font-bold flex items-center justify-center space-x-3 hover:bg-gray-100 transition-colors text-sm"
           >
             <span>Sign in with Google</span>
           </button>
@@ -79,7 +79,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/40 text-sm focus:outline-none focus:border-[#b7f479]"
+              className="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/40 text-sm focus:outline-none focus:border-[var(--accent)]"
               placeholder="student@university.edu"
             />
           </div>
@@ -92,14 +92,14 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/40 text-sm focus:outline-none focus:border-[#b7f479]"
+              className="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/40 text-sm focus:outline-none focus:border-[var(--accent)]"
               placeholder="••••••••"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-[#b7f479] text-black font-extrabold text-sm hover:bg-white transition-colors"
+            className="w-full py-3 rounded-xl bg-[var(--accent)] text-[#FFFDF9] font-extrabold text-sm hover:opacity-90 transition-colors"
           >
             {isSignUp ? "Sign Up" : "Sign In"}
           </button>
@@ -108,7 +108,7 @@ export default function LoginPage() {
         <div className="text-center pt-2">
           <button
             onClick={() => setIsSignUp(!isSignUp)}
-            className="text-xs text-[#b7f479] hover:underline"
+            className="text-xs text-[var(--accent)] hover:underline"
           >
             {isSignUp
               ? "Already have an account? Sign In"

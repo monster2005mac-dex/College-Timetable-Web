@@ -74,7 +74,7 @@ export default function ExamsPage() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-5 py-2.5 rounded-full bg-[#b7f479] text-black font-extrabold text-sm hover:bg-white transition-colors"
+          className="px-5 py-2.5 rounded-full bg-[var(--accent)] text-[#FFFDF9] font-extrabold text-sm hover:opacity-90 transition-colors"
         >
           + Add Deadline
         </button>
@@ -93,7 +93,7 @@ export default function ExamsPage() {
                 <span
                   className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
                     exam.priority === "HIGH"
-                      ? "bg-red-500/20 text-red-300 border border-red-500/30"
+                      ? "bg-[#B43C32]/12 text-[#B43C32] border border-[#B43C32]/30"
                       : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
                   }`}
                 >
@@ -102,7 +102,7 @@ export default function ExamsPage() {
 
                 <button
                   onClick={() => handleDeleteExam(exam.id)}
-                  className="text-xs text-red-400 opacity-0 group-hover:opacity-100 hover:underline transition-opacity"
+                  className="text-xs text-[#B43C32] opacity-0 group-hover:opacity-100 hover:underline transition-opacity"
                 >
                   Delete
                 </button>
@@ -110,7 +110,7 @@ export default function ExamsPage() {
 
               <h3 className="text-lg font-extrabold text-white">{exam.title}</h3>
               <p className="text-xs text-white/70">{exam.subject}</p>
-              <p className="text-xs text-[#b7f479] font-bold">Due Date: {exam.dateIso}</p>
+              <p className="text-xs text-[var(--accent)] font-bold">Due Date: {exam.dateIso}</p>
             </div>
           ))}
         </div>
@@ -162,13 +162,13 @@ export default function ExamsPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-white/20 text-xs text-white hover:bg-white/10"
+                  className="flex-1 py-2.5 rounded-xl border border-white/20 text-xs text-white hover:opacity-90/10"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#b7f479] text-black font-extrabold text-xs hover:bg-white"
+                  className="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-[#FFFDF9] font-extrabold text-xs hover:opacity-90"
                 >
                   Save Deadline
                 </button>

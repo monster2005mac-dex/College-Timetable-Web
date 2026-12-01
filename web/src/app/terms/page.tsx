@@ -5,7 +5,7 @@ export default function TermsPage() {
       <p className="text-sm text-white/70">Last updated: {new Date().toLocaleDateString()}</p>
 
       <section className="space-y-3 text-sm text-white/80">
-        <h2 className="text-[#b7f479] font-bold text-lg">1. Usage Agreement</h2>
+        <h2 className="text-[var(--accent)] font-bold text-lg">1. Usage Agreement</h2>
         <p>
           By accessing Solaris Web or its companion Android app, Solaris, you agree to these terms. Solaris is provided as a student productivity tool.
         </p>

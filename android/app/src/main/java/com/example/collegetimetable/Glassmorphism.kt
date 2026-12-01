@@ -101,7 +101,7 @@ fun AmbientAuraBackground(accentColor: Color) {
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            accentColor.copy(alpha = 0.45f),
+                            accentColor.copy(alpha = 0.14f),
                             Color.Transparent
                         )
                     )
