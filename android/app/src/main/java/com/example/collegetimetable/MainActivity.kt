@@ -467,61 +467,7 @@ fun TimetableApp(
                                 color = OrbitForeground,
                                 letterSpacing = 0.6.sp
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(5.dp))
-                                    .background(OrbitSurfaceBottom)
-                                    .border(1.dp, OrbitLine, RoundedCornerShape(5.dp))
-                                    .padding(horizontal = 5.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = "APP",
-                                    fontFamily = OrbitMonoFamily,
-                                    fontSize = 8.sp,
-                                    color = OrbitMuted,
-                                    letterSpacing = 1.sp
-                                )
-                            }
                         }
-
-                        // Focus Timer Button
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(OrbitSurfaceBottom)
-                                .border(1.dp, OrbitLine, CircleShape)
-                                .clickable { showFocusTimerDialog = true }
-                                .padding(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Timer,
-                                contentDescription = "Focus Timer",
-                                tint = OrbitForeground,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(6.dp))
-
-                        // Notes & Tasks Button
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(OrbitSurfaceBottom)
-                                .border(1.dp, OrbitLine, CircleShape)
-                                .clickable { showNotesDialog = true }
-                                .padding(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Checklist,
-                                contentDescription = "Notes & Tasks",
-                                tint = OrbitForeground,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(6.dp))
 
                         // Full Month Calendar Button
                         Box(
@@ -535,25 +481,6 @@ fun TimetableApp(
                             Icon(
                                 imageVector = Icons.Default.CalendarMonth,
                                 contentDescription = "Full Month Calendar",
-                                tint = OrbitForeground,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(6.dp))
-
-                        // Calendar Export Share Button
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(OrbitSurfaceBottom)
-                                .border(1.dp, OrbitLine, CircleShape)
-                                .clickable { TimetableExporter.exportToIcs(context, entries) }
-                                .padding(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = "Export Calendar",
                                 tint = OrbitForeground,
                                 modifier = Modifier.size(18.dp)
                             )
