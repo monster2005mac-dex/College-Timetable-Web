@@ -98,6 +98,12 @@ export default function SiteHeader() {
     return (
       <header className="landing-topbar">
         {BrandBlock}
+        <nav className="landing-topbar-links" aria-label="Quick navigation">
+          <Link href="/dashboard" className="landing-nav-link">Workspace</Link>
+          <Link href="/attendance" className="landing-nav-link">Attendance</Link>
+          <Link href="/notes" className="landing-nav-link">Notes</Link>
+          <Link href="/dashboard" className="nav-cta">Enter Studio</Link>
+        </nav>
       </header>
     );
   }
@@ -134,15 +140,7 @@ export default function SiteHeader() {
             <div className="studio-nav-label">WORKSPACE</div>
             {navigation.map(({ href, label, icon: Icon }) => {
               const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
-              if (pathname === "/") {
-    return (
-      <header className="landing-topbar">
-        {BrandBlock}
-      </header>
-    );
-  }
-
-  return (
+              return (
                 <Link
                   key={href}
                   href={href}

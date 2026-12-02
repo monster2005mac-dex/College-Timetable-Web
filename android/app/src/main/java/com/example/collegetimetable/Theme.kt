@@ -51,6 +51,12 @@ val OnGlassWarningColor = Color(0xFF1B1406)
 val GlassInfoColor = Color(0xFF5B8DEF)
 val OnGlassInfoColor = Color(0xFFFFFFFF)
 
+/** Returns high-contrast foreground color (dark ink on bright accents, white on deep accents). */
+fun contrastOn(background: Color): Color {
+    val luminance = 0.299f * background.red + 0.587f * background.green + 0.114f * background.blue
+    return if (luminance > 0.56f) OrbitBackground else Color.White
+}
+
 // --- Shape Tokens ---
 val GlassCardShape = RoundedCornerShape(16.dp)
 val GlassDialogShape = RoundedCornerShape(22.dp)

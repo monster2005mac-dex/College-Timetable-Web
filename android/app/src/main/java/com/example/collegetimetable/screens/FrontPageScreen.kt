@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +27,8 @@ import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
@@ -37,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,10 +66,13 @@ import com.example.collegetimetable.OrbitSurfaceBottom
 import com.example.collegetimetable.OrbitViolet
 import com.example.collegetimetable.R
 import com.example.collegetimetable.components.NavigationDestination
+import com.example.collegetimetable.contrastOn
 import com.example.collegetimetable.entriesForDate
+import com.example.collegetimetable.formatTime
 import com.example.collegetimetable.getHeroStatus
 import dev.chrisbanes.haze.HazeState
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun FrontPageScreen(
@@ -81,22 +86,58 @@ fun FrontPageScreen(
     hazeState: HazeState,
     onEnterStudio: (NavigationDestination) -> Unit,
     onOpenFocusTimer: () -> Unit,
-    onOpenNotes: () -> Unit
+    onOpenNotes: () -> Unit,
+    is24Hour: Boolean = false
 ) {
     val context = LocalContext.current
-    val todayEntries = entriesForDate(entries, currentDateTime.toLocalDate())
+    val todayDate = currentDateTime.toLocalDate()
+    val todayEntries = remember(entries, todayDate) { entriesForDate(entries, todayDate) }
     val heroStatus = getHeroStatus(todayEntries, currentDateTime)
+    val nowMin = currentDateTime.hour * 60 + currentDateTime.minute
+    val completedToday = todayEntries.count { nowMin >= it.endMin }
+    val upcomingToday = remember(todayEntries, nowMin) {
+        todayEntries.filter { it.endMin > nowMin }.take(2)
+    }
 
     val totalAttended = attendanceRecords.values.sumOf { it.attended }
     val totalConducted = attendanceRecords.values.sumOf { it.totalConducted }
     val overallPct = if (totalConducted == 0) 100f else (totalAttended.toFloat() / totalConducted.toFloat()) * 100f
 
-    val liveBadgeText = when (heroStatus) {
-        is HeroStatus.OngoingClass -> "IN SESSION · ${heroStatus.entry.subject}"
-        is HeroStatus.NextClass -> "UP NEXT · ${heroStatus.entry.subject}"
-        is HeroStatus.AllDoneToday -> "ALL CLASSES COMPLETE TODAY"
-        is HeroStatus.NoClassesScheduled -> "CLEAR SCHEDULE TODAY"
+    val greetingLabel = when (currentDateTime.hour) {
+        in 5..11 -> "GOOD MORNING"
+        in 12..16 -> "GOOD AFTERNOON"
+        else -> "GOOD EVENING"
     }
+    val dateLabel = remember(todayDate) {
+        todayDate.format(DateTimeFormatter.ofPattern("EEEE, MMM d")).uppercase()
+    }
+
+    val (liveTitle, liveSubtitle, livePill) = when (heroStatus) {
+        is HeroStatus.OngoingClass -> Triple(
+            heroStatus.entry.subject,
+            "${formatTime(heroStatus.entry.startMin, is24Hour)} – ${formatTime(heroStatus.entry.endMin, is24Hour)}" +
+                if (heroStatus.entry.room.isNotBlank()) " · ${heroStatus.entry.room}" else "",
+            "LIVE · ${heroStatus.formattedRemaining} LEFT"
+        )
+        is HeroStatus.NextClass -> Triple(
+            heroStatus.entry.subject,
+            "${formatTime(heroStatus.entry.startMin, is24Hour)} – ${formatTime(heroStatus.entry.endMin, is24Hour)}" +
+                if (heroStatus.entry.room.isNotBlank()) " · ${heroStatus.entry.room}" else "",
+            "UP NEXT · IN ${heroStatus.formattedUntilStart}"
+        )
+        is HeroStatus.AllDoneToday -> Triple(
+            "All classes wrapped for today",
+            "${todayEntries.size} ${if (todayEntries.size == 1) "session" else "sessions"} completed · Review notes or plan tomorrow",
+            "COMPLETE"
+        )
+        is HeroStatus.NoClassesScheduled -> Triple(
+            "Clear schedule today",
+            "Add a one-off class or start a focus sprint",
+            "OPEN DAY"
+        )
+    }
+
+    val primaryButtonFg = contrastOn(accentColor)
 
     Column(
         modifier = Modifier
@@ -105,7 +146,7 @@ fun FrontPageScreen(
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Next-Gen Hero Studio Card
+        // Next-Gen Live Studio Command Card
         GlassPanel(
             hazeState = hazeState,
             modifier = Modifier.fillMaxWidth(),
@@ -118,12 +159,12 @@ fun FrontPageScreen(
                     .background(
                         Brush.linearGradient(
                             colors = listOf(
-                                accentColor.copy(alpha = 0.14f),
+                                accentColor.copy(alpha = 0.16f),
                                 Color.Transparent
                             )
                         )
                     )
-                    .padding(22.dp)
+                    .padding(20.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(
@@ -134,31 +175,33 @@ fun FrontPageScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .size(38.dp)
+                                    .clip(RoundedCornerShape(11.dp))
                                     .background(OrbitSurfaceBottom)
-                                    .border(1.dp, accentColor.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
+                                    .border(1.dp, accentColor.copy(alpha = 0.45f), RoundedCornerShape(11.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Image(
                                     painter = painterResource(id = R.drawable.ic_solaris_logo),
                                     contentDescription = "Solaris",
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = "SOLARIS STUDIO",
+                                    text = greetingLabel,
                                     fontFamily = OrbitMonoFamily,
                                     fontSize = 10.sp,
                                     color = accentColor,
-                                    letterSpacing = 1.3.sp
+                                    letterSpacing = 1.2.sp
                                 )
                                 Text(
-                                    text = "Edition 02 · Synced",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontSize = 11.sp
+                                    text = dateLabel,
+                                    fontFamily = OrbitMonoFamily,
+                                    fontSize = 10.sp,
+                                    color = OrbitMuted,
+                                    letterSpacing = 0.8.sp
                                 )
                             }
                         }
@@ -171,55 +214,74 @@ fun FrontPageScreen(
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "LIVE",
+                                text = livePill,
                                 fontFamily = OrbitMonoFamily,
                                 fontSize = 9.sp,
                                 color = OrbitBlue,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
                             )
                         }
                     }
 
-                    Text(
-                        text = "Your week,\nengineered.",
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = OrbitForeground,
-                        lineHeight = 36.sp
-                    )
-
-                    Text(
-                        text = "Classes, bunk simulator, focus timer, and study notes in one synchronized command center.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = OrbitMuted,
-                        lineHeight = 18.sp
-                    )
-
-                    // Live Status Strip
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(OrbitSurfaceBottom)
-                            .border(1.dp, OrbitLine, RoundedCornerShape(12.dp))
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(OrbitBlue)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = liveBadgeText,
-                            fontFamily = OrbitMonoFamily,
-                            fontSize = 10.sp,
+                            text = liveTitle,
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
                             color = OrbitForeground,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        Text(
+                            text = liveSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = OrbitMuted,
+                            lineHeight = 18.sp
+                        )
+                    }
+
+                    // Today's Progress Bar
+                    if (todayEntries.isNotEmpty()) {
+                        val progress = (completedToday.toFloat() / todayEntries.size.toFloat()).coerceIn(0f, 1f)
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "TODAY'S PROGRESS",
+                                    fontFamily = OrbitMonoFamily,
+                                    fontSize = 9.sp,
+                                    color = OrbitMuted,
+                                    letterSpacing = 1.sp
+                                )
+                                Text(
+                                    text = "$completedToday / ${todayEntries.size} DONE",
+                                    fontFamily = OrbitMonoFamily,
+                                    fontSize = 9.sp,
+                                    color = OrbitForeground,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(5.dp)
+                                    .clip(CircleShape)
+                                    .background(OrbitSurfaceBottom)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(progress)
+                                        .height(5.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            Brush.horizontalGradient(listOf(accentColor, OrbitBlue))
+                                        )
+                                )
+                            }
+                        }
                     }
 
                     Row(
@@ -228,20 +290,25 @@ fun FrontPageScreen(
                     ) {
                         Button(
                             onClick = { onEnterStudio(NavigationDestination.TODAY) },
-                            colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = accentColor,
+                                contentColor = primaryButtonFg
+                            ),
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1.4f)
+                            modifier = Modifier
+                                .weight(1.4f)
+                                .height(44.dp)
                         ) {
                             Text(
                                 text = "Enter Studio",
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = primaryButtonFg
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = primaryButtonFg,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -249,7 +316,9 @@ fun FrontPageScreen(
                         OutlinedButton(
                             onClick = onOpenFocusTimer,
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Timer,
@@ -259,6 +328,100 @@ fun FrontPageScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Focus", color = OrbitForeground, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Upcoming Classes Preview Strip (if any remain today)
+        if (upcomingToday.isNotEmpty()) {
+            GlassPanel(
+                hazeState = hazeState,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                shadowElevation = 6.dp,
+                onClick = { onEnterStudio(NavigationDestination.TODAY) }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "UPCOMING TODAY",
+                            fontFamily = OrbitMonoFamily,
+                            fontSize = 9.sp,
+                            color = accentColor,
+                            letterSpacing = 1.sp
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Open Agenda",
+                            tint = OrbitMuted,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                    upcomingToday.forEach { item ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(OrbitSurfaceBottom)
+                                .border(1.dp, OrbitLine, RoundedCornerShape(12.dp))
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = item.subject,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OrbitForeground,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (item.room.isNotBlank()) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Default.LocationOn,
+                                            contentDescription = null,
+                                            tint = OrbitMuted,
+                                            modifier = Modifier.size(11.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(3.dp))
+                                        Text(
+                                            text = item.room,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontSize = 11.sp,
+                                            color = OrbitMuted
+                                        )
+                                    }
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Schedule,
+                                    contentDescription = null,
+                                    tint = accentColor,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = formatTime(item.startMin, is24Hour),
+                                    fontFamily = OrbitMonoFamily,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OrbitForeground
+                                )
+                            }
                         }
                     }
                 }
@@ -276,7 +439,7 @@ fun FrontPageScreen(
                 tint = accentColor,
                 label = "TODAY",
                 value = "${todayEntries.size} ${if (todayEntries.size == 1) "class" else "classes"}",
-                sub = "Open agenda →",
+                sub = "Open agenda",
                 hazeState = hazeState,
                 onClick = { onEnterStudio(NavigationDestination.TODAY) }
             )
@@ -286,7 +449,7 @@ fun FrontPageScreen(
                 tint = OrbitBlue,
                 label = "ATTENDANCE",
                 value = "%.1f%%".format(overallPct),
-                sub = "Bunk simulator →",
+                sub = if (overallPct >= 75f) "75% Safe zone" else "Needs attention",
                 hazeState = hazeState,
                 onClick = { onEnterStudio(NavigationDestination.ATTENDANCE) }
             )
@@ -302,7 +465,7 @@ fun FrontPageScreen(
                 tint = OrbitPeach,
                 label = "EXAMS",
                 value = "${exams.size} upcoming",
-                sub = "View deadlines →",
+                sub = "View deadlines",
                 hazeState = hazeState,
                 onClick = { onEnterStudio(NavigationDestination.EXAMS) }
             )
@@ -312,7 +475,7 @@ fun FrontPageScreen(
                 tint = OrbitViolet,
                 label = "NOTES",
                 value = "$openNotesCount open",
-                sub = "Open checklist →",
+                sub = "Open checklist",
                 hazeState = hazeState,
                 onClick = onOpenNotes
             )
@@ -420,12 +583,23 @@ private fun FrontBentoTile(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                text = sub,
-                style = MaterialTheme.typography.bodySmall,
-                fontSize = 11.sp,
-                color = tint
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = sub,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 11.sp,
+                    color = tint
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(11.dp)
+                )
+            }
         }
     }
 }

@@ -643,7 +643,8 @@ fun TimetableApp(
                                 currentDestination = dest
                             },
                             onOpenFocusTimer = { showFocusTimerDialog = true },
-                            onOpenNotes = { showNotesDialog = true }
+                            onOpenNotes = { showNotesDialog = true },
+                            is24Hour = is24Hour
                         )
                     }
                 } else {

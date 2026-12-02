@@ -372,7 +372,7 @@ fun GlassClassDialog(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "Repeat Everyday ⚡",
+                                    text = "Repeat Everyday",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = OrbitForeground

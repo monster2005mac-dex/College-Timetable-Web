@@ -4,11 +4,11 @@ import BiometricGate from "@/components/BiometricGate";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Solaris — Your week, in daylight",
-  description: "A warm, editorial planner for your classes, attendance, exams, and study focus.",
+  title: "Solaris Studio — Your week, engineered",
+  description: "Synchronized academic command center for classes, date-wise overrides, attendance, exams, and study focus.",
   openGraph: {
-    title: "Solaris — Your week, in daylight",
-    description: "A calm, tactile home for your classes, attendance, and everything you’re working toward.",
+    title: "Solaris Studio — Your week, engineered",
+    description: "Classes, safe-to-bunk telemetry, focus sprints, and study notes across Web and Android.",
     type: "website",
   },
 };
