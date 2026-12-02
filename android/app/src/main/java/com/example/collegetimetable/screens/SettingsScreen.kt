@@ -840,9 +840,7 @@ fun SettingsScreen(
             shape = RoundedCornerShape(26.dp),
             shadowElevation = 10.dp,
             onClick = {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://chronos-monarch.cv/")))
-                }
+                com.example.collegetimetable.openExternalBrowserUrl(context, "https://chronos-monarch.cv/")
             }
         ) {
             Row(

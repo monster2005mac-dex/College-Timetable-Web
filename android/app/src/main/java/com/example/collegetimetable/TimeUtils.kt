@@ -254,3 +254,42 @@ fun rememberCurrentDateTime(): State<LocalDateTime> {
 
     return dateTimeState
 }
+
+/**
+ * Opens [url] in an external browser app, bypassing in-app deep-link self-resolution
+ * for hosts claimed in AndroidManifest.xml (e.g. chronos-monarch.cv).
+ */
+fun openExternalBrowserUrl(context: android.content.Context, url: String) {
+    val uri = android.net.Uri.parse(url)
+    val baseIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri).apply {
+        addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    val pm = context.packageManager
+    val probe = android.content.Intent(
+        android.content.Intent.ACTION_VIEW,
+        android.net.Uri.parse("https://example.com")
+    ).addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+
+    val browserPkg = pm.queryIntentActivities(probe, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+        .firstOrNull { it.activityInfo.packageName != context.packageName }
+        ?.activityInfo
+        ?.packageName
+
+    if (!browserPkg.isNullOrBlank()) {
+        baseIntent.setPackage(browserPkg)
+    }
+
+    val opened = runCatching {
+        context.startActivity(baseIntent)
+    }.isSuccess
+
+    if (!opened) {
+        android.widget.Toast.makeText(
+            context,
+            "No browser available to open $url",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+    }
+}

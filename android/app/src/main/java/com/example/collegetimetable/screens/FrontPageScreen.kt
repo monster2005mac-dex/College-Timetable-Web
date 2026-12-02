@@ -1,7 +1,5 @@
 package com.example.collegetimetable.screens
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,7 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
@@ -70,6 +68,7 @@ import com.example.collegetimetable.contrastOn
 import com.example.collegetimetable.entriesForDate
 import com.example.collegetimetable.formatTime
 import com.example.collegetimetable.getHeroStatus
+import com.example.collegetimetable.openExternalBrowserUrl
 import dev.chrisbanes.haze.HazeState
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -488,9 +487,7 @@ fun FrontPageScreen(
             shape = RoundedCornerShape(18.dp),
             shadowElevation = 6.dp,
             onClick = {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://chronos-monarch.cv/")))
-                }
+                openExternalBrowserUrl(context, "https://chronos-monarch.cv/")
             }
         ) {
             Row(
@@ -502,9 +499,9 @@ fun FrontPageScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     Icon(
-                        imageVector = Icons.Default.Fingerprint,
+                        imageVector = Icons.Default.Language,
                         contentDescription = null,
-                        tint = if (biometricLockEnabled) OrbitBlue else OrbitMuted,
+                        tint = accentColor,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
@@ -515,7 +512,7 @@ fun FrontPageScreen(
                             color = OrbitForeground
                         )
                         Text(
-                            text = if (biometricLockEnabled) "Biometric lock active · chronos-monarch.cv" else "chronos-monarch.cv · Tap to open",
+                            text = if (biometricLockEnabled) "Biometric lock active · chronos-monarch.cv" else "chronos-monarch.cv · Tap to open in browser",
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 11.sp
                         )
