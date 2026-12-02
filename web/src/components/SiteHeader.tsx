@@ -98,12 +98,6 @@ export default function SiteHeader() {
     return (
       <header className="landing-topbar">
         {BrandBlock}
-        <nav className="landing-topbar-links" aria-label="Quick navigation">
-          <Link href="/dashboard" className="landing-nav-link">Workspace</Link>
-          <Link href="/attendance" className="landing-nav-link">Attendance</Link>
-          <Link href="/notes" className="landing-nav-link">Notes</Link>
-          <Link href="/dashboard" className="nav-cta">Enter Studio</Link>
-        </nav>
       </header>
     );
   }

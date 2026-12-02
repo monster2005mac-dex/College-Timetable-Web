@@ -60,24 +60,6 @@ h1, h2, .font-display {
   justify-content: space-between;
   gap: 16px;
 }
-.landing-topbar-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.landing-nav-link {
-  padding: 8px 12px;
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  transition: color 0.16s ease, background 0.16s ease;
-}
-.landing-nav-link:hover {
-  color: var(--foreground);
-  background: rgba(255, 255, 255, 0.05);
-}
 
 .studio-sidebar {
   position: sticky;
