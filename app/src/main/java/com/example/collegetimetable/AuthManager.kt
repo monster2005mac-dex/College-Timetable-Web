@@ -43,6 +43,20 @@ object AuthManager {
         }
     }
 
+    suspend fun updateUserProfile(displayName: String?, photoUri: android.net.Uri?): Result<Unit> {
+        val user = auth.currentUser ?: return Result.failure(Exception("User not signed in"))
+        return try {
+            val request = com.google.firebase.auth.UserProfileChangeRequest.Builder().apply {
+                displayName?.let { setDisplayName(it) }
+                photoUri?.let { setPhotoUri(it) }
+            }.build()
+            user.updateProfile(request).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     fun signOut() {
         auth.signOut()
     }

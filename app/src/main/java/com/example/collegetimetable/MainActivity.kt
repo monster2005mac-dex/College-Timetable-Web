@@ -77,12 +77,13 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberAsyncImagePainter
+import com.example.collegetimetable.components.BiometricLockScreen
 import com.example.collegetimetable.components.FullMonthCalendarDialog
-import com.example.collegetimetable.components.ThreeDInteractiveBackground
 import com.example.collegetimetable.components.GlassAuthDialog
 import com.example.collegetimetable.components.GlassBottomBar
 import com.example.collegetimetable.components.GlassClassDialog
 import com.example.collegetimetable.components.NavigationDestination
+import com.example.collegetimetable.components.ThreeDInteractiveBackground
 import com.example.collegetimetable.screens.AttendanceScreen
 import com.example.collegetimetable.screens.ExamsScreen
 import com.example.collegetimetable.screens.SettingsScreen
@@ -131,7 +132,7 @@ fun TimetableApp(
         FirestoreSyncManager.startRealtimeSync(
             context = context,
             onEntriesUpdated = { list ->
-                list.forEach { vm.upsert(it) }
+                vm.replaceAll(list)
             },
             onAttendanceUpdated = { map ->
                 attendanceRecords = map
@@ -159,6 +160,27 @@ fun TimetableApp(
     }
     var reminderLeadMinutes by remember {
         mutableIntStateOf(prefs.getInt("reminder_lead_minutes", 10))
+    }
+    var biometricLockEnabled by remember {
+        mutableStateOf(prefs.getBoolean("biometric_lock_enabled", false))
+    }
+    var isAppLocked by remember { mutableStateOf(biometricLockEnabled) }
+
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, biometricLockEnabled) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START && biometricLockEnabled) {
+                isAppLocked = true
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(biometricLockEnabled) {
+        prefs.edit().putBoolean("biometric_lock_enabled", biometricLockEnabled).apply()
     }
 
     var dynamicColors by remember { mutableStateOf(DynamicWallpaperColors()) }
@@ -194,13 +216,15 @@ fun TimetableApp(
         prefs.edit().putBoolean("week_starts_monday", weekStartsMonday).apply()
     }
 
-    val animatedAccent by animateColorAsState(targetValue = dynamicColors.accent, label = "accent")
+    val animatedAccent by animateColorAsState(
+        targetValue = if (dynamicColors.accent == Color(0xFFE0B0FF)) FusionCyan else dynamicColors.accent,
+        label = "accent"
+    )
 
     // State & Real-Time Time Ticker
     val hazeState = remember { HazeState() }
     val entries by vm.entries.collectAsStateWithLifecycle()
     val currentDateTime by rememberCurrentDateTime()
-    val todayVal = remember(currentDateTime) { currentDateTime.dayOfWeek.value }
 
     // Schedule Alarms whenever entries or reminder settings update
     LaunchedEffect(entries, remindersEnabled, reminderLeadMinutes, is24Hour) {
@@ -210,7 +234,12 @@ fun TimetableApp(
         TimetableWidget.refreshAll(context)
     }
 
-    var selectedDayVal by rememberSaveable { mutableIntStateOf(todayVal) }
+    var selectedDateIso by rememberSaveable { mutableStateOf(currentDateTime.toLocalDate().toString()) }
+    val selectedDate = remember(selectedDateIso) {
+        try { java.time.LocalDate.parse(selectedDateIso) } catch (_: Exception) { currentDateTime.toLocalDate() }
+    }
+    val selectedDayVal = selectedDate.dayOfWeek.value
+
     var currentDestination by rememberSaveable { mutableStateOf(NavigationDestination.TODAY) }
     var dialogEntry by remember { mutableStateOf<ClassEntry?>(null) }
     var showFullCalendarDialog by remember { mutableStateOf(false) }
@@ -236,8 +265,8 @@ fun TimetableApp(
         }
     }
 
-    val weekInfo = remember(currentDateTime, entries, weekStartsMonday) {
-        getWeekInfo(currentDateTime.toLocalDate(), entries, weekStartsMonday)
+    val weekInfo = remember(selectedDate, entries, weekStartsMonday) {
+        getWeekInfo(selectedDate, entries, weekStartsMonday)
     }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -278,9 +307,9 @@ fun TimetableApp(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color.Black.copy(alpha = 0.40f),
-                                    Color.Black.copy(alpha = 0.60f),
-                                    Color.Black.copy(alpha = 0.78f)
+                                    FusionObsidian.copy(alpha = 0.72f),
+                                    FusionObsidian.copy(alpha = 0.82f),
+                                    FusionObsidian.copy(alpha = 0.92f)
                                 )
                             )
                         )
@@ -293,27 +322,27 @@ fun TimetableApp(
                     .fillMaxSize()
                     .padding(top = statusBarPadding)
             ) {
-                // Top Header Bar
+                // Top Command Header Bar
                 GlassPanel(
                     hazeState = hazeState,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 6.dp),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = GlassCardShape,
                     shadowElevation = 8.dp
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .clip(CircleShape)
-                                .background(animatedAccent.copy(alpha = 0.3f))
-                                .border(1.dp, animatedAccent, CircleShape)
+                                .clip(GlassPillShape)
+                                .background(animatedAccent.copy(alpha = 0.16f))
+                                .border(1.dp, animatedAccent, GlassPillShape)
                                 .clickable { showFullCalendarDialog = true },
                             contentAlignment = Alignment.Center
                         ) {
@@ -321,7 +350,7 @@ fun TimetableApp(
                                 imageVector = Icons.Default.CalendarMonth,
                                 contentDescription = "Full Month Calendar",
                                 tint = animatedAccent,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
@@ -331,29 +360,30 @@ fun TimetableApp(
                                 .clickable { showFullCalendarDialog = true }
                         ) {
                             Text(
-                                text = "College Timetable Pro",
+                                text = "CHRONO//GRID",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Smart Schedule & Full Calendar 📅",
-                                style = MaterialTheme.typography.bodySmall
+                                text = "FUSION.OS // LIVE TELEMETRY",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = animatedAccent
                             )
                         }
 
                         // Calendar Export Share Button
                         Box(
                             modifier = Modifier
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.15f))
-                                .border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape)
+                                .clip(GlassPillShape)
+                                .background(Color.White.copy(alpha = 0.06f))
+                                .border(1.dp, Color.White.copy(alpha = 0.2f), GlassPillShape)
                                 .clickable { TimetableExporter.exportToIcs(context, entries) }
                                 .padding(8.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = "Export Calendar",
-                                tint = Color.White,
+                                tint = animatedAccent,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -372,12 +402,12 @@ fun TimetableApp(
                             TodayScreen(
                                 entries = entries,
                                 weekInfo = weekInfo,
-                                selectedDayVal = selectedDayVal,
+                                selectedDate = selectedDate,
                                 currentDateTime = currentDateTime,
                                 accentColor = animatedAccent,
                                 hazeState = hazeState,
                                 is24Hour = is24Hour,
-                                onDaySelected = { selectedDayVal = it },
+                                onDateSelected = { date -> selectedDateIso = date.toString() },
                                 onAddClassClicked = {
                                     dialogEntry = ClassEntry(
                                         subject = "", room = "", teacher = "",
@@ -469,6 +499,7 @@ fun TimetableApp(
                                 weekStartsMonday = weekStartsMonday,
                                 remindersEnabled = remindersEnabled,
                                 reminderLeadMinutes = reminderLeadMinutes,
+                                biometricLockEnabled = biometricLockEnabled,
                                 accentColor = animatedAccent,
                                 hazeState = hazeState,
                                 onWallpaperSelected = { selectedWallpaper = it },
@@ -481,7 +512,39 @@ fun TimetableApp(
                                 onWeekStartsMondayToggled = { weekStartsMonday = it },
                                 onRemindersToggled = { remindersEnabled = it },
                                 onReminderLeadMinutesSelected = { reminderLeadMinutes = it },
+                                onBiometricLockToggled = { enabled -> biometricLockEnabled = enabled },
                                 onOpenAuthClicked = { showAuthDialog = true },
+                                onSynthesizeCloudDataClicked = {
+                                    FirestoreSyncManager.synthesizeAllDataFromCloud(
+                                        context = context,
+                                        localEntries = entries,
+                                        localAttendance = attendanceRecords,
+                                        localExams = exams,
+                                        onEntriesUpdated = { list -> vm.replaceAll(list) },
+                                        onAttendanceUpdated = { map -> attendanceRecords = map; attendanceRepo.saveAll(map) },
+                                        onExamsUpdated = { list -> exams = list; examRepo.saveAll(list) },
+                                        onComplete = { success ->
+                                            coroutineScope.launch {
+                                                if (success) {
+                                                    snackbarHostState.showSnackbar("All Firebase data synthesized cleanly ⚡")
+                                                } else {
+                                                    snackbarHostState.showSnackbar("Failed to synthesize Cloud data")
+                                                }
+                                            }
+                                        }
+                                    )
+                                },
+                                onClearCloudDataClicked = {
+                                    FirestoreSyncManager.clearAllUserDataFromCloud { success ->
+                                        coroutineScope.launch {
+                                            if (success) {
+                                                snackbarHostState.showSnackbar("All Cloud Firestore data deleted for current user ☁️")
+                                            } else {
+                                                snackbarHostState.showSnackbar("Failed to delete Cloud Firestore data")
+                                            }
+                                        }
+                                    }
+                                },
                                 onResetAllDataClicked = {
                                     AlarmScheduler.cancelAll(context, entries)
                                     entries.forEach { FirestoreSyncManager.deleteEntryFromCloud(it.id) }
@@ -572,6 +635,15 @@ fun TimetableApp(
         }
     }
 
+    // Biometric App Lock Screen Overlay (PhonePe Style)
+    if (isAppLocked) {
+        BiometricLockScreen(
+            accentColor = animatedAccent,
+            hazeState = hazeState,
+            onUnlocked = { isAppLocked = false }
+        )
+    }
+
     // Auth Sign-In / Cloud Sync Glass Dialog
     if (showAuthDialog) {
         GlassAuthDialog(
@@ -580,7 +652,7 @@ fun TimetableApp(
             onSuccessLogin = {
                 FirestoreSyncManager.startRealtimeSync(
                     context = context,
-                    onEntriesUpdated = { list -> list.forEach { vm.upsert(it) } },
+                    onEntriesUpdated = { list -> vm.replaceAll(list) },
                     onAttendanceUpdated = { map -> attendanceRecords = map; attendanceRepo.saveAll(map) },
                     onExamsUpdated = { list -> exams = list; examRepo.saveAll(list) }
                 )
@@ -589,6 +661,11 @@ fun TimetableApp(
                 }
             },
             onSignOut = {
+                vm.clearAll()
+                attendanceRepo.clearAll()
+                examRepo.clearAll()
+                attendanceRecords = emptyMap()
+                exams = emptyList()
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar("Signed out of Cloud Sync")
                 }
@@ -600,14 +677,14 @@ fun TimetableApp(
     // Full Month Interactive Calendar Dialog
     if (showFullCalendarDialog) {
         FullMonthCalendarDialog(
-            initialDate = currentDateTime.toLocalDate(),
+            initialDate = selectedDate,
             entries = entries,
             exams = exams,
             accentColor = animatedAccent,
             hazeState = hazeState,
             is24Hour = is24Hour,
             onDateSelected = { date ->
-                selectedDayVal = date.dayOfWeek.value
+                selectedDateIso = date.toString()
             },
             onDismiss = { showFullCalendarDialog = false }
         )

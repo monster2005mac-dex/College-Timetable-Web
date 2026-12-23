@@ -23,7 +23,8 @@ class TimetableRepository(context: Context) {
                     day = o.getInt("day"),
                     startMin = o.getInt("startMin"),
                     endMin = o.getInt("endMin"),
-                    colorIndex = o.optInt("colorIndex", 0)
+                    colorIndex = o.optInt("colorIndex", 0),
+                    dateIso = o.optString("dateIso", "")
                 )
             }
         } catch (_: Exception) {
@@ -44,6 +45,7 @@ class TimetableRepository(context: Context) {
                     .put("startMin", e.startMin)
                     .put("endMin", e.endMin)
                     .put("colorIndex", e.colorIndex)
+                    .put("dateIso", e.dateIso)
             )
         }
         prefs.edit().putString(KEY, arr.toString()).apply()

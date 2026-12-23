@@ -14,11 +14,26 @@ import {
   saveEntry,
   deleteEntry,
 } from "@/lib/firestore";
+import { useCurrentTime, formatMinutes } from "@/lib/useCurrentTime";
 
-const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const dayNames = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+const slotColors = [
+  "#00F5D4",
+  "#5B6CFF",
+  "#A3FF12",
+  "#FFB800",
+  "#FF2A5F",
+  "#38BDF8",
+];
+
+function timeStrToMinutes(val: string): number {
+  const [h, m] = val.split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
 
 export default function DashboardPage() {
   const router = useRouter();
+  const now = useCurrentTime();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -26,15 +41,15 @@ export default function DashboardPage() {
   const [attendance, setAttendance] = useState<Record<string, AttendanceRecord>>({});
   const [exams, setExams] = useState<ExamEntry[]>([]);
 
-  const [selectedDay, setSelectedDay] = useState<number>(1);
+  const todayDayNum = ((new Date().getDay() + 6) % 7) + 1;
+  const [selectedDay, setSelectedDay] = useState<number>(todayDayNum);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  // Form State
   const [subject, setSubject] = useState("");
   const [room, setRoom] = useState("");
   const [teacher, setTeacher] = useState("");
-  const [startMin, setStartMin] = useState(540); // 9:00 AM
-  const [endMin, setEndMin] = useState(600);   // 10:00 AM
+  const [startTime, setStartTime] = useState("09:00");
+  const [endTime, setEndTime] = useState("10:00");
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -49,11 +64,9 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!user) return;
-
     const unSubEntries = subscribeEntries(user.uid, setEntries);
     const unSubAttendance = subscribeAttendance(user.uid, setAttendance);
     const unSubExams = subscribeExams(user.uid, setExams);
-
     return () => {
       unSubEntries();
       unSubAttendance();
@@ -65,15 +78,18 @@ export default function DashboardPage() {
     e.preventDefault();
     if (!user || !subject.trim()) return;
 
+    const sMin = timeStrToMinutes(startTime);
+    const eMin = Math.max(sMin + 15, timeStrToMinutes(endTime));
+
     const newEntry: ClassEntry = {
       id: crypto.randomUUID(),
       subject: subject.trim(),
       room: room.trim(),
       teacher: teacher.trim(),
       day: selectedDay,
-      startMin: Number(startMin),
-      endMin: Number(endMin),
-      colorIndex: Math.floor(Math.random() * 6),
+      startMin: sMin,
+      endMin: eMin,
+      colorIndex: Math.floor(Math.random() * slotColors.length),
     };
 
     await saveEntry(user.uid, newEntry);
@@ -91,162 +107,355 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-[#E0B0FF] animate-pulse text-lg font-bold">
-          Syncing with Cloud... ⚡
+        <div className="hud-panel-active px-6 py-4 font-mono-tech text-sm text-[#00F5D4] animate-pulse">
+          SYNCING TELEMETRY WITH CLOUD...
         </div>
       </div>
     );
   }
 
-  const dayEntries = entries.filter((e) => e.day === selectedDay).sort((a, b) => a.startMin - b.startMin);
+  const currentDayNum = ((now.getDay() + 6) % 7) + 1;
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const todayEntries = entries
+    .filter((e) => e.day === currentDayNum)
+    .sort((a, b) => a.startMin - b.startMin);
+
+  const activeClass = todayEntries.find(
+    (e) => nowMin >= e.startMin && nowMin < e.endMin
+  );
+  const nextClass = todayEntries.find((e) => e.startMin > nowMin);
+
+  const totalAttended = Object.values(attendance).reduce((s, r) => s + r.attended, 0);
+  const totalConducted = Object.values(attendance).reduce(
+    (s, r) => s + r.totalConducted,
+    0
+  );
+  const overallPct =
+    totalConducted === 0 ? 100 : (totalAttended / totalConducted) * 100;
+
+  const dayEntries = entries
+    .filter((e) => e.day === selectedDay)
+    .sort((a, b) => a.startMin - b.startMin);
+
+  const activeProgress = activeClass
+    ? Math.min(
+        100,
+        Math.max(
+          0,
+          ((nowMin - activeClass.startMin) /
+            Math.max(1, activeClass.endMin - activeClass.startMin)) *
+            100
+        )
+      )
+    : 0;
 
   return (
-    <div className="space-y-8 py-4">
-      {/* User Header */}
-      <div className="glass-panel p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white">
-            Welcome, {user?.displayName || user?.email?.split("@")[0] || "Student"} 👋
+    <div className="space-y-6">
+      {/* Command Header */}
+      <div className="hud-panel p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="font-mono-tech text-[11px] text-[#00F5D4] tracking-wider">
+            CMD.DECK // {now.toLocaleTimeString()}
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">
+            Operator:{" "}
+            <span className="text-[#00F5D4]">
+              {user?.displayName || user?.email?.split("@")[0] || "Student"}
+            </span>
           </h1>
-          <p className="text-xs text-white/70">
-            Real-time live sync active across Android &amp; Web
-          </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-5 py-2.5 rounded-full bg-[#E0B0FF] text-black font-extrabold text-sm hover:bg-white transition-colors"
+            className="px-4 py-2.5 hud-btn-primary font-mono-tech text-xs tracking-wider"
           >
-            + Add Class / Task
+            + ADD SLOT
           </button>
           <button
             onClick={() => signOut(auth)}
-            className="px-4 py-2.5 rounded-full glass-button text-xs text-white"
+            className="px-4 py-2.5 hud-btn-ghost font-mono-tech text-xs"
           >
-            Sign Out
+            DISCONNECT
           </button>
         </div>
       </div>
 
-      {/* Day Selector Strip */}
-      <div className="flex space-x-2 overflow-x-auto pb-2">
+      {/* Live Telemetry + KPI Bento */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7 hud-panel-active p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="font-mono-tech text-[11px] font-bold text-[#A3FF12] flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#A3FF12] animate-pulse" />
+              {activeClass
+                ? "LIVE SESSION IN PROGRESS"
+                : nextClass
+                  ? "UPCOMING SESSION"
+                  : "DAY STATUS"}
+            </span>
+            <span className="font-mono-tech text-xs text-white/60">
+              {dayNames[currentDayNum - 1]}
+            </span>
+          </div>
+
+          {activeClass ? (
+            <>
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="text-xl sm:text-2xl font-bold text-white truncate">
+                  {activeClass.subject}
+                </h2>
+                <span className="font-mono-tech text-sm font-bold text-[#00F5D4] shrink-0">
+                  {activeClass.endMin - nowMin}m LEFT
+                </span>
+              </div>
+              <p className="font-mono-tech text-xs text-white/65">
+                {formatMinutes(activeClass.startMin)} &ndash;{" "}
+                {formatMinutes(activeClass.endMin)}
+                {activeClass.room ? ` • RM ${activeClass.room}` : ""}
+              </p>
+              <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full bg-[#00F5D4] transition-all duration-500"
+                  style={{ width: `${activeProgress}%` }}
+                />
+              </div>
+            </>
+          ) : nextClass ? (
+            <>
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="text-xl sm:text-2xl font-bold text-white truncate">
+                  {nextClass.subject}
+                </h2>
+                <span className="font-mono-tech text-sm font-bold text-[#FFB800] shrink-0">
+                  IN {nextClass.startMin - nowMin}m
+                </span>
+              </div>
+              <p className="font-mono-tech text-xs text-white/65">
+                Starts {formatMinutes(nextClass.startMin)}
+                {nextClass.room ? ` • RM ${nextClass.room}` : ""}
+              </p>
+            </>
+          ) : (
+            <div className="py-1">
+              <h2 className="text-xl font-bold text-white">All Clear Today</h2>
+              <p className="text-xs text-white/60 mt-1">
+                No remaining lectures scheduled for {dayNames[currentDayNum - 1]}.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-5 grid grid-cols-3 gap-3">
+          <div className="hud-panel p-4 flex flex-col justify-between">
+            <span className="font-mono-tech text-[10px] text-white/50">TODAY</span>
+            <span className="font-mono-tech text-2xl font-bold text-[#00F5D4]">
+              {todayEntries.length}
+            </span>
+            <span className="font-mono-tech text-[10px] text-white/50">SLOTS</span>
+          </div>
+          <div className="hud-panel p-4 flex flex-col justify-between">
+            <span className="font-mono-tech text-[10px] text-white/50">ATTEND</span>
+            <span
+              className={`font-mono-tech text-2xl font-bold ${
+                overallPct >= 75 ? "text-[#A3FF12]" : "text-[#FF2A5F]"
+              }`}
+            >
+              {overallPct.toFixed(0)}%
+            </span>
+            <span className="font-mono-tech text-[10px] text-white/50">OVERALL</span>
+          </div>
+          <div className="hud-panel p-4 flex flex-col justify-between">
+            <span className="font-mono-tech text-[10px] text-white/50">EXAMS</span>
+            <span className="font-mono-tech text-2xl font-bold text-[#FFB800]">
+              {exams.length}
+            </span>
+            <span className="font-mono-tech text-[10px] text-white/50">ACTIVE</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Day Selector Matrix */}
+      <div className="grid grid-cols-7 gap-2">
         {dayNames.map((name, i) => {
           const dayVal = i + 1;
           const isSelected = selectedDay === dayVal;
+          const count = entries.filter((e) => e.day === dayVal).length;
           return (
             <button
               key={name}
               onClick={() => setSelectedDay(dayVal)}
-              className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
+              className={`py-2.5 px-2 rounded-lg font-mono-tech text-center transition-all border ${
                 isSelected
-                  ? "bg-[#E0B0FF] text-black shadow-lg shadow-[#E0B0FF]/20"
-                  : "glass-panel text-white/80 hover:bg-white/10"
+                  ? "bg-[#00F5D4]/15 border-[#00F5D4] text-[#00F5D4] shadow-[0_0_16px_rgba(0,245,212,0.2)]"
+                  : "bg-white/[0.03] border-white/10 text-white/65 hover:border-white/25 hover:text-white"
               }`}
             >
-              {name}
+              <div className="text-xs font-bold">{name}</div>
+              <div className="text-[10px] opacity-70">{count}</div>
             </button>
           );
         })}
       </div>
 
-      {/* Schedule List */}
-      <div className="space-y-4">
-        <h2 className="text-lg font-bold text-white">
-          {dayNames[selectedDay - 1]}&apos;s Schedule
-        </h2>
+      {/* Timeline Slots */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-mono-tech text-xs tracking-wider text-white/70">
+            TIMELINE // {dayNames[selectedDay - 1]} ({dayEntries.length} SLOTS)
+          </h2>
+        </div>
 
         {dayEntries.length === 0 ? (
-          <div className="glass-panel p-12 text-center text-white/60 text-sm">
-            No classes or tasks scheduled for {dayNames[selectedDay - 1]}. Tap + Add to create one!
+          <div className="hud-panel p-10 text-center space-y-2">
+            <p className="font-mono-tech text-sm text-white/60">
+              NO SLOTS SCHEDULED FOR {dayNames[selectedDay - 1]}
+            </p>
+            <p className="text-xs text-white/40">
+              Click + ADD SLOT to insert a class or lab block.
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {dayEntries.map((entry) => (
-              <div key={entry.id} className="glass-panel p-5 space-y-3 relative group">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#E0B0FF]">
-                    {Math.floor(entry.startMin / 60)}:
-                    {(entry.startMin % 60).toString().padStart(2, "0")} –{" "}
-                    {Math.floor(entry.endMin / 60)}:
-                    {(entry.endMin % 60).toString().padStart(2, "0")}
-                  </span>
-                  <button
-                    onClick={() => handleDeleteSlot(entry.id)}
-                    className="text-xs text-red-400 opacity-0 group-hover:opacity-100 hover:underline transition-opacity"
-                  >
-                    Delete
-                  </button>
+            {dayEntries.map((entry) => {
+              const accent = slotColors[entry.colorIndex % slotColors.length];
+              return (
+                <div
+                  key={entry.id}
+                  className="hud-panel p-5 space-y-2.5 relative group border-l-4"
+                  style={{ borderLeftColor: accent }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="font-mono-tech text-xs font-bold"
+                      style={{ color: accent }}
+                    >
+                      {formatMinutes(entry.startMin)} &ndash;{" "}
+                      {formatMinutes(entry.endMin)}
+                    </span>
+                    <button
+                      onClick={() => handleDeleteSlot(entry.id)}
+                      className="font-mono-tech text-[11px] text-[#FF2A5F] opacity-75 sm:opacity-0 sm:group-hover:opacity-100 hover:underline transition-opacity"
+                    >
+                      DELETE
+                    </button>
+                  </div>
+
+                  <h3 className="text-lg font-bold text-white">{entry.subject}</h3>
+
+                  {(entry.room || entry.teacher) && (
+                    <div className="flex flex-wrap gap-2 pt-1 font-mono-tech text-[11px] text-white/65">
+                      {entry.room && (
+                        <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10">
+                          RM {entry.room}
+                        </span>
+                      )}
+                      {entry.teacher && (
+                        <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10">
+                          {entry.teacher}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
-
-                <h3 className="text-lg font-extrabold text-white">{entry.subject}</h3>
-
-                {(entry.room || entry.teacher) && (
-                  <p className="text-xs text-white/70">
-                    {entry.room && `Room ${entry.room}`} {entry.room && entry.teacher && "•"}{" "}
-                    {entry.teacher && `Instructor: ${entry.teacher}`}
-                  </p>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
 
       {/* Add Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 z-50">
-          <div className="glass-panel p-6 w-full max-w-md space-y-4">
-            <h3 className="text-xl font-bold text-white">Add Schedule Slot</h3>
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="hud-panel-active p-6 w-full max-w-md space-y-4">
+            <div className="border-b border-white/10 pb-3">
+              <div className="font-mono-tech text-[10px] text-[#00F5D4]">
+                NEW SLOT // {dayNames[selectedDay - 1]}
+              </div>
+              <h3 className="text-xl font-bold text-white">Add Schedule Block</h3>
+            </div>
 
-            <form onSubmit={handleAddSlot} className="space-y-3">
+            <form onSubmit={handleAddSlot} className="space-y-3.5">
               <div>
-                <label className="block text-xs text-white/80 mb-1">Title / Subject</label>
+                <label className="block font-mono-tech text-[11px] text-white/75 mb-1">
+                  SUBJECT / TITLE
+                </label>
                 <input
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   required
                   placeholder="Data Structures"
-                  className="w-full px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-[#00F5D4]"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs text-white/80 mb-1">Room / Location (optional)</label>
-                <input
-                  type="text"
-                  value={room}
-                  onChange={(e) => setRoom(e.target.value)}
-                  placeholder="Room 302"
-                  className="w-full px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm focus:outline-none"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-mono-tech text-[11px] text-white/75 mb-1">
+                    START TIME
+                  </label>
+                  <input
+                    type="time"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                    required
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white font-mono-tech text-sm focus:outline-none focus:border-[#00F5D4]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono-tech text-[11px] text-white/75 mb-1">
+                    END TIME
+                  </label>
+                  <input
+                    type="time"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                    required
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white font-mono-tech text-sm focus:outline-none focus:border-[#00F5D4]"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs text-white/80 mb-1">Teacher / Instructor (optional)</label>
-                <input
-                  type="text"
-                  value={teacher}
-                  onChange={(e) => setTeacher(e.target.value)}
-                  placeholder="Dr. Smith"
-                  className="w-full px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm focus:outline-none"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-mono-tech text-[11px] text-white/75 mb-1">
+                    ROOM (OPT)
+                  </label>
+                  <input
+                    type="text"
+                    value={room}
+                    onChange={(e) => setRoom(e.target.value)}
+                    placeholder="302"
+                    className="w-full px-3.5 py-2 rounded-lg bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-[#00F5D4]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono-tech text-[11px] text-white/75 mb-1">
+                    INSTRUCTOR (OPT)
+                  </label>
+                  <input
+                    type="text"
+                    value={teacher}
+                    onChange={(e) => setTeacher(e.target.value)}
+                    placeholder="Dr. Smith"
+                    className="w-full px-3.5 py-2 rounded-lg bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-[#00F5D4]"
+                  />
+                </div>
               </div>
 
-              <div className="flex space-x-3 pt-2">
+              <div className="flex gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-white/20 text-xs text-white hover:bg-white/10"
+                  className="flex-1 py-2.5 hud-btn-ghost font-mono-tech text-xs"
                 >
-                  Cancel
+                  CANCEL
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#E0B0FF] text-black font-extrabold text-xs hover:bg-white"
+                  className="flex-1 py-2.5 hud-btn-primary font-mono-tech text-xs"
                 >
-                  Save Slot
+                  COMMIT SLOT
                 </button>
               </div>
             </form>

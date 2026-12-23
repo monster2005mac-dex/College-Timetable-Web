@@ -60,12 +60,12 @@ val builtinWallpapers = listOf(
 
 /** Dynamic wallpaper color scheme */
 data class DynamicWallpaperColors(
-    val accent: Color = Color(0xFFE0B0FF),
-    val dominant: Color = Color(0xFF1D1B20),
-    val onAccent: Color = Color.White
+    val accent: Color = FusionCyan,
+    val dominant: Color = FusionObsidian,
+    val onAccent: Color = Color(0xFF05070B)
 )
 
-/** Animated glowing light orbs background behind the glass for ultra-aesthetic 3D depth */
+/** Cyber-Obsidian Architectural Grid & Telemetry Glow Background */
 @Composable
 fun AmbientAuraBackground(accentColor: Color) {
     val infiniteTransition = rememberInfiniteTransition(label = "aura_transition")
@@ -90,36 +90,66 @@ fun AmbientAuraBackground(accentColor: Color) {
         label = "orb2_offset"
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Top Left Glowing Orb
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FusionObsidian)
+    ) {
+        // Architectural 40dp Micro-Grid
+        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+            val stepPx = 40.dp.toPx()
+            val lineColor = FusionCyan.copy(alpha = 0.055f)
+            var x = 0f
+            while (x <= size.width) {
+                drawLine(
+                    color = lineColor,
+                    start = androidx.compose.ui.geometry.Offset(x, 0f),
+                    end = androidx.compose.ui.geometry.Offset(x, size.height),
+                    strokeWidth = 1f
+                )
+                x += stepPx
+            }
+            var y = 0f
+            while (y <= size.height) {
+                drawLine(
+                    color = lineColor,
+                    start = androidx.compose.ui.geometry.Offset(0f, y),
+                    end = androidx.compose.ui.geometry.Offset(size.width, y),
+                    strokeWidth = 1f
+                )
+                y += stepPx
+            }
+        }
+
+        // Top Left Cyber Cyan Glow
         Box(
             modifier = Modifier
-                .size(320.dp)
+                .size(300.dp)
                 .offset(x = (-60).dp + orb1Offset.dp, y = (-40).dp + (orb1Offset / 2).dp)
-                .blur(80.dp)
+                .blur(90.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            accentColor.copy(alpha = 0.45f),
+                            FusionCyan.copy(alpha = 0.28f),
                             Color.Transparent
                         )
                     )
                 )
         )
 
-        // Bottom Right Glowing Orb
+        // Bottom Right Electric Indigo Glow
         Box(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .size(380.dp)
+                .size(340.dp)
                 .offset(x = 80.dp + orb2Offset.dp, y = 60.dp + orb2Offset.dp)
-                .blur(90.dp)
+                .blur(95.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            accentColor.copy(alpha = 0.35f),
+                            FusionIndigo.copy(alpha = 0.28f),
                             Color.Transparent
                         )
                     )
@@ -128,18 +158,18 @@ fun AmbientAuraBackground(accentColor: Color) {
     }
 }
 
-/** 3D Glassmorphism Panel with drop shadow, lighting border edge, and backdrop blur */
+/** Precision Cyber-Obsidian HUD Panel with hairline border and subtle accent tint */
 @Composable
 fun GlassPanel(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     shape: Shape = GlassCardShape,
     shadowElevation: Dp = 12.dp,
-    glassColor: Color = Color.White,
-    glassAlphaTop: Float = 0.18f,
-    glassAlphaBottom: Float = 0.08f,
-    borderAlphaTop: Float = 0.5f,
-    borderAlphaBottom: Float = 0.08f,
+    glassColor: Color = FusionSurface,
+    glassAlphaTop: Float = 0.90f,
+    glassAlphaBottom: Float = 0.94f,
+    borderAlphaTop: Float = 0.32f,
+    borderAlphaBottom: Float = 0.10f,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -194,8 +224,16 @@ fun GlassPanel(
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        glassColor.copy(alpha = glassAlphaTop),
-                        glassColor.copy(alpha = glassAlphaBottom)
+                        Color(0xFF0E1525).copy(alpha = 0.90f),
+                        Color(0xFF070A12).copy(alpha = 0.95f)
+                    )
+                )
+            )
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        glassColor.copy(alpha = (glassAlphaTop * 0.22f).coerceIn(0f, 0.28f)),
+                        glassColor.copy(alpha = (glassAlphaBottom * 0.10f).coerceIn(0f, 0.14f))
                     )
                 )
             )
@@ -203,8 +241,8 @@ fun GlassPanel(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = borderAlphaTop),
-                        Color.White.copy(alpha = borderAlphaBottom)
+                        FusionCyan.copy(alpha = borderAlphaTop.coerceAtMost(0.45f)),
+                        Color.White.copy(alpha = borderAlphaBottom.coerceAtMost(0.14f))
                     )
                 ),
                 shape = shape

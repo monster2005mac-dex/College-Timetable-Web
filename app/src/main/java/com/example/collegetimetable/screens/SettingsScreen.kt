@@ -22,12 +22,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,16 +48,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.fragment.app.FragmentActivity
 import com.example.collegetimetable.AuthManager
 import com.example.collegetimetable.GlassErrorColor
 import com.example.collegetimetable.GlassPanel
 import com.example.collegetimetable.OnGlassErrorColor
+import com.example.collegetimetable.SecurityManager
 import com.example.collegetimetable.builtinWallpapers
 import dev.chrisbanes.haze.HazeState
 
@@ -65,6 +71,7 @@ fun SettingsScreen(
     weekStartsMonday: Boolean,
     remindersEnabled: Boolean,
     reminderLeadMinutes: Int,
+    biometricLockEnabled: Boolean,
     accentColor: Color,
     hazeState: HazeState,
     onWallpaperSelected: (String) -> Unit,
@@ -73,10 +80,15 @@ fun SettingsScreen(
     onWeekStartsMondayToggled: (Boolean) -> Unit,
     onRemindersToggled: (Boolean) -> Unit,
     onReminderLeadMinutesSelected: (Int) -> Unit,
+    onBiometricLockToggled: (Boolean) -> Unit,
     onOpenAuthClicked: () -> Unit,
+    onSynthesizeCloudDataClicked: () -> Unit,
+    onClearCloudDataClicked: () -> Unit,
     onResetAllDataClicked: () -> Unit
 ) {
+    val context = LocalContext.current
     var showResetDialog by remember { mutableStateOf(false) }
+    var showClearCloudDialog by remember { mutableStateOf(false) }
     val currentUser = AuthManager.currentUser
 
     Column(
@@ -88,10 +100,92 @@ fun SettingsScreen(
     ) {
         // Section Title
         Text(
-            text = "Preferences & Style",
+            text = "Preferences & Security",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
+
+        // Phone Biometric App Lock Card (PhonePe Style)
+        GlassPanel(
+            hazeState = hazeState,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            shadowElevation = 10.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(accentColor.copy(alpha = 0.3f))
+                            .border(1.dp, accentColor, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Fingerprint,
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Phone Biometric App Lock 🔒",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = if (biometricLockEnabled) "Require Fingerprint/Face ID on launch (PhonePe style)" else "App lock disabled",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = Color.White.copy(alpha = 0.75f)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Switch(
+                    checked = biometricLockEnabled,
+                    onCheckedChange = { newState ->
+                        if (newState) {
+                            if (SecurityManager.isBiometricAvailable(context) && context is FragmentActivity) {
+                                SecurityManager.promptBiometricUnlock(
+                                    activity = context,
+                                    onSuccess = { onBiometricLockToggled(true) },
+                                    onError = { /* Unlock cancelled or failed */ }
+                                )
+                            } else {
+                                onBiometricLockToggled(false)
+                            }
+                        } else {
+                            onBiometricLockToggled(false)
+                        }
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = accentColor,
+                        uncheckedThumbColor = Color.White.copy(alpha = 0.6f),
+                        uncheckedTrackColor = Color.White.copy(alpha = 0.2f)
+                    )
+                )
+            }
+        }
 
         // Cloud Sync & Account Card
         GlassPanel(
@@ -135,6 +229,54 @@ fun SettingsScreen(
                         fontSize = 11.sp,
                         color = if (currentUser != null) accentColor else Color.White.copy(alpha = 0.75f)
                     )
+                }
+            }
+        }
+
+        // Synthesize Cloud Data Card (when signed in)
+        if (currentUser != null) {
+            GlassPanel(
+                hazeState = hazeState,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(26.dp),
+                shadowElevation = 10.dp,
+                onClick = onSynthesizeCloudDataClicked
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(accentColor.copy(alpha = 0.3f))
+                            .border(1.dp, accentColor, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Sync,
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Synthesize All Firebase Data ⚡",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Synthesize & merge all classes, attendance, exams & profile from Cloud",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            color = Color.White.copy(alpha = 0.75f)
+                        )
+                    }
                 }
             }
         }
@@ -510,7 +652,59 @@ fun SettingsScreen(
             }
         }
 
-        // Reset All App Data Card (Red Danger Zone)
+        // Clear Cloud Firestore Data Card (if logged in)
+        if (currentUser != null) {
+            GlassPanel(
+                hazeState = hazeState,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(26.dp),
+                shadowElevation = 10.dp,
+                glassColor = GlassErrorColor,
+                glassAlphaTop = 0.22f,
+                glassAlphaBottom = 0.10f,
+                onClick = { showClearCloudDialog = true }
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(GlassErrorColor.copy(alpha = 0.3f))
+                            .border(1.dp, GlassErrorColor, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CloudOff,
+                            contentDescription = null,
+                            tint = OnGlassErrorColor,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Clear Cloud Firestore Data ☁️",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = OnGlassErrorColor
+                        )
+                        Text(
+                            text = "Erase all cloud data saved in Firestore for ${currentUser.email}",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            color = Color.White.copy(alpha = 0.8f)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Reset All Local App Data Card (Red Danger Zone)
         GlassPanel(
             hazeState = hazeState,
             modifier = Modifier.fillMaxWidth(),
@@ -545,13 +739,13 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Reset All App Data ⚠️",
+                        text = "Reset All Local App Data ⚠️",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = OnGlassErrorColor
                     )
                     Text(
-                        text = "Clear all classes, attendance & exams to start fresh",
+                        text = "Clear local classes, attendance & exams to start fresh",
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
                         color = Color.White.copy(alpha = 0.8f)
@@ -561,7 +755,54 @@ fun SettingsScreen(
         }
     }
 
-    // Confirmation Alert Dialog
+    // Confirmation Alert Dialog: Clear Cloud Data
+    if (showClearCloudDialog && currentUser != null) {
+        AlertDialog(
+            onDismissRequest = { showClearCloudDialog = false },
+            containerColor = Color(0xFF1E182A),
+            title = {
+                Text(
+                    text = "Clear Firestore Data? ☁️",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            },
+            text = {
+                Text(
+                    text = "This action will permanently delete all stored timetable entries, attendance records, exam deadlines, and profile information saved in Cloud Firestore for account: ${currentUser.email}.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.85f)
+                )
+            },
+            confirmButton = {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(GlassErrorColor)
+                        .clickable {
+                            showClearCloudDialog = false
+                            onClearCloudDataClicked()
+                        }
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = "Clear Cloud Data ☁️",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearCloudDialog = false }) {
+                    Text("Cancel", color = Color.White.copy(alpha = 0.7f))
+                }
+            }
+        )
+    }
+
+    // Confirmation Alert Dialog: Reset Local Data
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
@@ -576,7 +817,7 @@ fun SettingsScreen(
             },
             text = {
                 Text(
-                    text = "This will permanently delete all class schedule slots, attendance records, exam deadlines, and app settings to make the app brand-new.",
+                    text = "This will permanently delete all local class schedule slots, attendance records, exam deadlines, and app settings to make the app brand-new.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.85f)
                 )

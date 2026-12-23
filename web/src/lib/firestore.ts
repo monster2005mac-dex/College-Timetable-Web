@@ -70,18 +70,20 @@ export function subscribeAttendance(
   return onSnapshot(colRef, (snapshot) => {
     const map: Record<string, AttendanceRecord> = {};
     snapshot.forEach((d) => {
-      map[d.id] = d.data() as AttendanceRecord;
+      const data = d.data() as AttendanceRecord;
+      map[data.subject || d.id] = data;
     });
     onUpdate(map);
   });
 }
 
-// Save Attendance Record
+// Save Attendance Record (sanitize '/' so Firestore doc path stays valid)
 export async function saveAttendanceRecord(
   userId: string,
   record: AttendanceRecord
 ) {
-  const docRef = doc(db, "users", userId, "attendance", record.subject);
+  const safeId = record.subject.replace(/\//g, "_");
+  const docRef = doc(db, "users", userId, "attendance", safeId);
   await setDoc(docRef, record);
 }
 

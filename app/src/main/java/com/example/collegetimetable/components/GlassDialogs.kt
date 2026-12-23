@@ -104,6 +104,33 @@ fun GlassClassDialog(
     var room by remember { mutableStateOf(entry.room) }
     var teacher by remember { mutableStateOf(entry.teacher) }
 
+    fun processVoiceText(spokenText: String) {
+        if (spokenText.isBlank()) return
+        var cleanText = spokenText.trim()
+        var extractedRoom = ""
+        var extractedTeacher = ""
+
+        // Extract Room "in room 302" or "room 302"
+        val roomRegex = Regex("(?i)\\b(?:in\\s+)?(?:room|lab|hall|venue)\\s+([a-z0-9-]+)\\b")
+        val roomMatch = roomRegex.find(cleanText)
+        if (roomMatch != null) {
+            extractedRoom = "Room ${roomMatch.groupValues[1].uppercase()}"
+            cleanText = cleanText.replace(roomMatch.value, "", ignoreCase = true)
+        }
+
+        // Extract Teacher "with prof smith" or "by Dr Alan"
+        val teacherRegex = Regex("(?i)\\b(?:with|by|teacher|prof|professor|dr)\\s+([a-z\\s]+)\\b")
+        val teacherMatch = teacherRegex.find(cleanText)
+        if (teacherMatch != null) {
+            extractedTeacher = teacherMatch.groupValues[1].trim().lowercase().replaceFirstChar { it.uppercase() }
+            cleanText = cleanText.replace(teacherMatch.value, "", ignoreCase = true)
+        }
+
+        subject = cleanText.trim().lowercase().replaceFirstChar { it.uppercase() }
+        if (extractedRoom.isNotEmpty() && room.isEmpty()) room = extractedRoom
+        if (extractedTeacher.isNotEmpty() && teacher.isEmpty()) teacher = extractedTeacher
+    }
+
     // Speech Recognizer Launcher
     val speechLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -113,8 +140,52 @@ fun GlassClassDialog(
                 ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
                 ?.firstOrNull()
             if (!spokenText.isNullOrEmpty()) {
-                subject = spokenText
+                processVoiceText(spokenText)
             }
+        }
+    }
+
+    val audioPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            try {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(
+                        RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                    )
+                    putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak subject, room, or teacher...")
+                }
+                speechLauncher.launch(intent)
+            } catch (_: Exception) {
+                android.widget.Toast.makeText(context, "Voice recognition not supported on device", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            android.widget.Toast.makeText(context, "Microphone permission required for voice input", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun startVoiceInput() {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.RECORD_AUDIO
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            try {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(
+                        RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                    )
+                    putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak subject, room, or teacher...")
+                }
+                speechLauncher.launch(intent)
+            } catch (_: Exception) {
+                android.widget.Toast.makeText(context, "Voice recognition unavailable", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            audioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
         }
     }
 
@@ -140,8 +211,11 @@ fun GlassClassDialog(
             modifier = Modifier.fillMaxWidth(),
             shape = GlassDialogShape,
             shadowElevation = 24.dp,
-            glassAlphaTop = 0.35f,
-            glassAlphaBottom = 0.20f
+            glassColor = Color(0xFF1B1926),
+            glassAlphaTop = 0.96f,
+            glassAlphaBottom = 0.92f,
+            borderAlphaTop = 0.6f,
+            borderAlphaBottom = 0.15f
         ) {
             Column(
                 modifier = Modifier
@@ -185,18 +259,7 @@ fun GlassClassDialog(
                             .clip(CircleShape)
                             .background(accentColor.copy(alpha = 0.25f))
                             .border(1.dp, accentColor, CircleShape)
-                            .clickable {
-                                try {
-                                    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                        putExtra(
-                                            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                                            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-                                        )
-                                        putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak title/subject name...")
-                                    }
-                                    speechLauncher.launch(intent)
-                                } catch (_: Exception) {}
-                            }
+                            .clickable { startVoiceInput() }
                             .padding(8.dp)
                     ) {
                         Icon(
@@ -522,12 +585,12 @@ fun GlassInputField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, color = Color.White.copy(alpha = 0.7f)) },
+        label = { Text(label, color = Color.White.copy(alpha = 0.75f)) },
         leadingIcon = {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.7f),
+                tint = Color.White.copy(alpha = 0.75f),
                 modifier = Modifier.size(18.dp)
             )
         },
@@ -536,9 +599,9 @@ fun GlassInputField(
             focusedTextColor = Color.White,
             unfocusedTextColor = Color.White,
             focusedBorderColor = Color.White,
-            unfocusedBorderColor = Color.White.copy(alpha = 0.3f),
-            focusedContainerColor = Color.White.copy(alpha = 0.08f),
-            unfocusedContainerColor = Color.White.copy(alpha = 0.05f)
+            unfocusedBorderColor = Color.White.copy(alpha = 0.35f),
+            focusedContainerColor = Color(0xFF282536),
+            unfocusedContainerColor = Color(0xFF222030)
         ),
         shape = GlassInputShape,
         modifier = Modifier.fillMaxWidth()
@@ -554,8 +617,8 @@ fun GlassTimePickerButton(
     Box(
         modifier = modifier
             .clip(GlassInputShape)
-            .background(Color.White.copy(alpha = 0.12f))
-            .border(1.dp, Color.White.copy(alpha = 0.3f), GlassInputShape)
+            .background(Color(0xFF282536))
+            .border(1.dp, Color.White.copy(alpha = 0.35f), GlassInputShape)
             .clickable(onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 14.dp),
         contentAlignment = Alignment.Center

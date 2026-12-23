@@ -43,11 +43,16 @@ fun WeekGridScreen(
     accentColor: Color,
     hazeState: HazeState,
     is24Hour: Boolean = false,
+    selectedDate: java.time.LocalDate = java.time.LocalDate.now(),
     onClassClicked: (ClassEntry) -> Unit
 ) {
     val startHour = 8 // 8 AM
     val endHour = 20  // 8 PM
     val hourHeight = 56.dp
+
+    val firstDayOfWeek = java.time.DayOfWeek.MONDAY
+    val weekFields = java.time.temporal.WeekFields.of(firstDayOfWeek, 1)
+    val startOfWeek = selectedDate.with(weekFields.dayOfWeek(), 1L)
 
     Column(
         modifier = Modifier
@@ -135,7 +140,8 @@ fun WeekGridScreen(
                         // 7 Day Columns
                         Row(modifier = Modifier.weight(1f)) {
                             (1..7).forEach { dayNum ->
-                                val dayEntries = entries.filter { it.day == dayNum }
+                                val columnDate = startOfWeek.plusDays((dayNum - 1).toLong())
+                                val dayEntries = entries.filter { com.example.collegetimetable.matchesDate(it, columnDate) }
 
                                 Box(
                                     modifier = Modifier

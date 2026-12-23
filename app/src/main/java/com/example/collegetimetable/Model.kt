@@ -3,7 +3,7 @@ package com.example.collegetimetable
 import androidx.compose.ui.graphics.Color
 import java.util.UUID
 
-/** One class slot. day: 1 = Monday ... 7 = Sunday. Times are minutes since midnight. */
+/** One class slot. day: 1 = Monday ... 7 = Sunday. Times are minutes since midnight. dateIso: Optional specific date "YYYY-MM-DD" */
 data class ClassEntry(
     val id: String = UUID.randomUUID().toString(),
     val subject: String,
@@ -12,15 +12,30 @@ data class ClassEntry(
     val day: Int,
     val startMin: Int,
     val endMin: Int,
-    val colorIndex: Int
+    val colorIndex: Int,
+    val dateIso: String = ""
 )
+
+/** Returns true if entry belongs to target date (either matching specific dateIso or recurring day of week) */
+fun matchesDate(entry: ClassEntry, date: java.time.LocalDate): Boolean {
+    val trimmedIso = entry.dateIso.trim()
+    return if (trimmedIso.isNotEmpty()) {
+        try {
+            java.time.LocalDate.parse(trimmedIso) == date
+        } catch (_: Exception) {
+            trimmedIso == date.toString()
+        }
+    } else {
+        entry.day == date.dayOfWeek.value
+    }
+}
 
 val dayNames = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 val dayShort = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 val classColors = listOf(
-    Color(0xFF3F51B5), Color(0xFFE91E63), Color(0xFF009688), Color(0xFFFF9800),
-    Color(0xFF9C27B0), Color(0xFF4CAF50), Color(0xFF795548), Color(0xFF00BCD4)
+    Color(0xFF00F5D4), Color(0xFF5B6CFF), Color(0xFFA3FF12), Color(0xFFFFB800),
+    Color(0xFFFF2A5F), Color(0xFF38BDF8), Color(0xFFC084FC), Color(0xFF2DD4BF)
 )
 
 fun formatTime(minutes: Int): String {
@@ -30,3 +45,4 @@ fun formatTime(minutes: Int): String {
     val h12 = if (h % 12 == 0) 12 else h % 12
     return "%d:%02d %s".format(h12, m, suffix)
 }
+

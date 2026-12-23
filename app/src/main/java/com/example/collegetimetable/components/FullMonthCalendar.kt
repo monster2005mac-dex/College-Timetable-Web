@@ -78,7 +78,12 @@ fun FullMonthCalendarDialog(
             hazeState = hazeState,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
-            shadowElevation = 24.dp
+            shadowElevation = 24.dp,
+            glassColor = Color(0xFF1B1926),
+            glassAlphaTop = 0.96f,
+            glassAlphaBottom = 0.92f,
+            borderAlphaTop = 0.6f,
+            borderAlphaBottom = 0.15f
         ) {
             Column(
                 modifier = Modifier
@@ -171,8 +176,10 @@ fun FullMonthCalendarDialog(
                                     val isToday = date.isEqual(today)
 
                                     val dayVal = date.dayOfWeek.value
-                                    val dayClasses = entries.filter { it.day == dayVal }
-                                    val dayExams = exams.filter { it.dateIso == date.toString() }
+                                    val dayClasses = entries.filter { com.example.collegetimetable.matchesDate(it, date) }
+                                    val dayExams = exams.filter {
+                                        try { LocalDate.parse(it.dateIso.trim()) == date } catch (_: Exception) { it.dateIso.trim() == date.toString() }
+                                    }
 
                                     Box(
                                         modifier = Modifier
@@ -250,9 +257,10 @@ fun FullMonthCalendarDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Date Agenda Section
-                val selectedDayVal = selectedDate.dayOfWeek.value
-                val dateClasses = entries.filter { it.day == selectedDayVal }.sortedBy { it.startMin }
-                val dateExams = exams.filter { it.dateIso == selectedDate.toString() }
+                val dateClasses = entries.filter { com.example.collegetimetable.matchesDate(it, selectedDate) }.sortedBy { it.startMin }
+                val dateExams = exams.filter {
+                    try { LocalDate.parse(it.dateIso.trim()) == selectedDate } catch (_: Exception) { it.dateIso.trim() == selectedDate.toString() }
+                }
 
                 Text(
                     text = "Agenda for ${selectedDate.format(DateTimeFormatter.ofPattern("EEEE, MMM d"))}",

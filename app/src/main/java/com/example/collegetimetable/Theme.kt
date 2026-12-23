@@ -1,6 +1,5 @@
 package com.example.collegetimetable
 
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -15,118 +14,127 @@ import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// --- Theme Semantic Color Tokens ---
-val GlassSuccessColor = Color(0xFF4CAF50)
-val OnGlassSuccessColor = Color(0xFFC8E6C9)
+// --- Fusion Tech Semantic Color Tokens ---
+val FusionCyan = Color(0xFF00F5D4)
+val FusionIndigo = Color(0xFF5B6CFF)
+val FusionObsidian = Color(0xFF05070B)
+val FusionSurface = Color(0xFF0B101B)
 
-val GlassErrorColor = Color(0xFFE53935)
-val OnGlassErrorColor = Color(0xFFFFCDD2)
+val GlassSuccessColor = Color(0xFFA3FF12)
+val OnGlassSuccessColor = Color(0xFFDCFF9E)
 
-val GlassWarningColor = Color(0xFFFFB300)
-val OnGlassWarningColor = Color(0xFFFFF8E1)
+val GlassErrorColor = Color(0xFFFF2A5F)
+val OnGlassErrorColor = Color(0xFFFF9EB5)
 
-val GlassInfoColor = Color(0xFF2196F3)
-val OnGlassInfoColor = Color(0xFFBBDEFB)
+val GlassWarningColor = Color(0xFFFFB800)
+val OnGlassWarningColor = Color(0xFFFFE49E)
 
-// --- Theme Shape Tokens ---
-val GlassCardShape = RoundedCornerShape(24.dp)
-val GlassDialogShape = RoundedCornerShape(28.dp)
-val GlassInputShape = RoundedCornerShape(16.dp)
-val GlassPillShape = CircleShape
+val GlassInfoColor = Color(0xFF00F5D4)
+val OnGlassInfoColor = Color(0xFF9EFFF1)
 
-// --- Google Fonts Typography ---
+// --- Sharp Precision HUD Shape Tokens ---
+val GlassCardShape = RoundedCornerShape(12.dp)
+val GlassDialogShape = RoundedCornerShape(14.dp)
+val GlassInputShape = RoundedCornerShape(8.dp)
+val GlassPillShape = RoundedCornerShape(6.dp)
+
+// --- Google Fonts Typography (Space Grotesk + Monospace Telemetry) ---
 val fontProvider = GoogleFont.Provider(
     providerAuthority = "com.google.android.gms.fonts",
     providerPackage = "com.google.android.gms",
     certificates = R.array.com_google_android_gms_fonts_certs
 )
 
-val poppinsFont = GoogleFont("Poppins")
+val spaceGroteskFont = GoogleFont("Space Grotesk")
 
 val AppFontFamily = FontFamily(
-    Font(googleFont = poppinsFont, fontProvider = fontProvider, weight = FontWeight.Normal),
-    Font(googleFont = poppinsFont, fontProvider = fontProvider, weight = FontWeight.Medium),
-    Font(googleFont = poppinsFont, fontProvider = fontProvider, weight = FontWeight.SemiBold),
-    Font(googleFont = poppinsFont, fontProvider = fontProvider, weight = FontWeight.Bold)
+    Font(googleFont = spaceGroteskFont, fontProvider = fontProvider, weight = FontWeight.Normal),
+    Font(googleFont = spaceGroteskFont, fontProvider = fontProvider, weight = FontWeight.Medium),
+    Font(googleFont = spaceGroteskFont, fontProvider = fontProvider, weight = FontWeight.SemiBold),
+    Font(googleFont = spaceGroteskFont, fontProvider = fontProvider, weight = FontWeight.Bold)
 )
 
 val GlassTypography = Typography(
     headlineLarge = TextStyle(
         fontFamily = AppFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        color = Color.White
+        fontSize = 30.sp,
+        letterSpacing = (-0.5).sp,
+        color = Color(0xFFF4F7FB)
     ),
     headlineMedium = TextStyle(
         fontFamily = AppFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 26.sp,
-        color = Color.White
+        fontSize = 24.sp,
+        letterSpacing = (-0.3).sp,
+        color = Color(0xFFF4F7FB)
     ),
     titleLarge = TextStyle(
         fontFamily = AppFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        color = Color.White
+        fontSize = 20.sp,
+        color = Color(0xFFF4F7FB)
     ),
     titleMedium = TextStyle(
         fontFamily = AppFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
-        color = Color.White
+        fontSize = 17.sp,
+        color = Color(0xFFF4F7FB)
     ),
     titleSmall = TextStyle(
         fontFamily = AppFontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 15.sp,
-        color = Color.White
+        fontSize = 14.sp,
+        color = Color(0xFFF4F7FB)
     ),
     bodyLarge = TextStyle(
         fontFamily = AppFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        color = Color.White.copy(alpha = 0.95f)
+        fontSize = 15.sp,
+        color = Color(0xFFF4F7FB).copy(alpha = 0.94f)
     ),
     bodyMedium = TextStyle(
         fontFamily = AppFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        color = Color.White.copy(alpha = 0.90f)
+        fontSize = 13.sp,
+        color = Color(0xFFF4F7FB).copy(alpha = 0.88f)
     ),
     bodySmall = TextStyle(
-        fontFamily = AppFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        color = Color.White.copy(alpha = 0.75f)
+        fontFamily = FontFamily.Monospace,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        color = Color(0xFFF4F7FB).copy(alpha = 0.72f)
     ),
     labelMedium = TextStyle(
-        fontFamily = AppFontFamily,
+        fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
-        color = Color.White
+        fontSize = 11.sp,
+        letterSpacing = 0.6.sp,
+        color = Color(0xFFF4F7FB)
     ),
     labelSmall = TextStyle(
-        fontFamily = AppFontFamily,
+        fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Bold,
         fontSize = 10.sp,
-        color = Color.White
+        letterSpacing = 0.8.sp,
+        color = Color(0xFFF4F7FB)
     )
 )
 
 @Composable
 fun TimetableTheme(content: @Composable () -> Unit) {
     val darkColors = darkColorScheme(
-        primary = Color(0xFFE0B0FF),
-        onPrimary = Color.Black,
-        secondary = GlassInfoColor,
+        primary = FusionCyan,
+        onPrimary = Color(0xFF05070B),
+        secondary = FusionIndigo,
         onSecondary = Color.White,
         error = GlassErrorColor,
         onError = OnGlassErrorColor,
-        surface = Color.Transparent,
-        onSurface = Color.White,
-        onSurfaceVariant = Color.White.copy(alpha = 0.75f),
-        background = Color.Transparent,
-        onBackground = Color.White
+        surface = FusionSurface,
+        onSurface = Color(0xFFF4F7FB),
+        onSurfaceVariant = Color(0xFFF4F7FB).copy(alpha = 0.72f),
+        background = FusionObsidian,
+        onBackground = Color(0xFFF4F7FB)
     )
     MaterialTheme(
         colorScheme = darkColors,

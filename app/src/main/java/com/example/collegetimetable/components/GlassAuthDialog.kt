@@ -128,7 +128,12 @@ fun GlassAuthDialog(
             hazeState = hazeState,
             modifier = Modifier.fillMaxWidth(),
             shape = GlassDialogShape,
-            shadowElevation = 24.dp
+            shadowElevation = 24.dp,
+            glassColor = Color(0xFF1B1926),
+            glassAlphaTop = 0.96f,
+            glassAlphaBottom = 0.92f,
+            borderAlphaTop = 0.6f,
+            borderAlphaBottom = 0.15f
         ) {
             Column(
                 modifier = Modifier

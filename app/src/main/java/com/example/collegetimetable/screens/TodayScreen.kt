@@ -56,18 +56,19 @@ import com.example.collegetimetable.getHeroStatus
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 @Composable
 fun TodayScreen(
     entries: List<ClassEntry>,
     weekInfo: WeekInfo,
-    selectedDayVal: Int,
+    selectedDate: LocalDate,
     currentDateTime: LocalDateTime,
     accentColor: Color,
     hazeState: HazeState,
     is24Hour: Boolean = false,
-    onDaySelected: (Int) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
     onAddClassClicked: () -> Unit,
     onClassClicked: (ClassEntry) -> Unit,
     onClassDeleteClicked: (ClassEntry) -> Unit,
@@ -75,32 +76,36 @@ fun TodayScreen(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val todayVal = remember(currentDateTime) { currentDateTime.dayOfWeek.value }
+    val currentLocalDate = remember(currentDateTime) { currentDateTime.toLocalDate() }
     val nowMin = remember(currentDateTime) { currentDateTime.hour * 60 + currentDateTime.minute }
+
+    val selectedDayVal = selectedDate.dayOfWeek.value
 
     val pagerState = rememberPagerState(
         initialPage = (selectedDayVal - 1).coerceIn(0, 6),
         pageCount = { 7 }
     )
 
-    // Sync Pager Settled State to Selected Day without jitter during gesture
+    // Sync Pager Settled State to Selected Date without jitter during gesture
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collectLatest { page ->
-            val newDay = page + 1
-            if (newDay != selectedDayVal) {
-                onDaySelected(newDay)
+            val pageDayVal = page + 1
+            if (pageDayVal != selectedDate.dayOfWeek.value) {
+                val targetDate = weekInfo.days.getOrNull(page)?.date ?: selectedDate
+                onDateSelected(targetDate)
             }
         }
     }
 
-    // Sync Selected Day changes from Strip/Calendar to Pager
-    LaunchedEffect(selectedDayVal) {
-        val targetPage = selectedDayVal - 1
+    // Sync Selected Date changes from Strip/Calendar to Pager
+    LaunchedEffect(selectedDate) {
+        val targetPage = selectedDate.dayOfWeek.value - 1
         if (pagerState.settledPage != targetPage && !pagerState.isScrollInProgress) {
             pagerState.animateScrollToPage(targetPage)
         }
     }
 
-    val todayEntries = entries.filter { it.day == todayVal }
+    val todayEntries = entries.filter { com.example.collegetimetable.matchesDate(it, currentLocalDate) }
     val todayCompletedCount = todayEntries.count { nowMin >= it.endMin }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -111,12 +116,16 @@ fun TodayScreen(
             hazeState = hazeState,
             todayCompletedCount = todayCompletedCount,
             todayTotalCount = todayEntries.size,
-            onDaySelected = { day ->
+            onDaySelected = { dayVal ->
+                val targetDate = weekInfo.days.firstOrNull { it.dayOfWeekValue == dayVal }?.date
+                    ?: selectedDate.with(java.time.DayOfWeek.of(dayVal))
+                onDateSelected(targetDate)
                 coroutineScope.launch {
-                    pagerState.animateScrollToPage(day - 1)
+                    pagerState.animateScrollToPage(dayVal - 1)
                 }
             },
             onJumpToToday = {
+                onDateSelected(currentLocalDate)
                 coroutineScope.launch {
                     pagerState.animateScrollToPage(todayVal - 1)
                 }
@@ -129,15 +138,16 @@ fun TodayScreen(
             modifier = Modifier.weight(1f)
         ) { pageIndex ->
             val dayVal = pageIndex + 1
-            val dayEntries = entries.filter { it.day == dayVal }.sortedBy { it.startMin }
-            val isSelectedToday = dayVal == todayVal
+            val pageDate = weekInfo.days.getOrNull(pageIndex)?.date ?: selectedDate.with(java.time.DayOfWeek.of(dayVal))
+            val dayEntries = entries.filter { com.example.collegetimetable.matchesDate(it, pageDate) }.sortedBy { it.startMin }
+            val isPageToday = pageDate.isEqual(currentLocalDate)
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (isSelectedToday) {
+                if (isPageToday) {
                     item(key = "genz_3d_badge") {
                         Box(
                             modifier = Modifier
@@ -164,7 +174,7 @@ fun TodayScreen(
                     }
                 }
 
-                if (isSelectedToday && dayEntries.isNotEmpty()) {
+                if (isPageToday && dayEntries.isNotEmpty()) {
                     item(key = "hero_now_card") {
                         val heroStatus = getHeroStatus(todayEntries, currentDateTime)
                         HeroNowCard(
@@ -268,8 +278,7 @@ fun TodayScreen(
                     itemsIndexed(dayEntries, key = { _, item -> item.id }) { index, entry ->
                         val progressStatus = getClassProgressStatus(
                             entry = entry,
-                            selectedDayVal = dayVal,
-                            todayVal = todayVal,
+                            isTodaySelected = isPageToday,
                             currentDateTime = currentDateTime
                         )
 

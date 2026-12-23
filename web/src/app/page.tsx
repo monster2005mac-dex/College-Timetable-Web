@@ -1,81 +1,107 @@
+import Link from "next/link";
 import ThreeCanvas from "@/components/ThreeCanvas";
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-8 space-y-12">
-      {/* 3D Interactive WebGL Canvas */}
-      <div className="w-full max-w-4xl mx-auto relative rounded-3xl overflow-hidden glass-panel p-2">
-        <ThreeCanvas />
-        <div className="absolute bottom-4 left-0 right-0 text-center pointer-events-none">
-          <span className="text-xs font-bold text-[#E0B0FF] bg-black/60 px-4 py-1.5 rounded-full border border-[#E0B0FF]/40 backdrop-blur-md">
-            MOVE MOUSE / DRAG TO ROTATE 3D STRUCTURAL TIMETABLE 🧊
-          </span>
-        </div>
-      </div>
-
-      {/* Hero Section */}
-      <div className="max-w-3xl space-y-6">
-        <span className="inline-block px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#E0B0FF]/20 border border-[#E0B0FF] text-[#E0B0FF]">
-          GEN Z 3D STRUCTURAL TIMETABLE ⚡
-        </span>
-
-        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white leading-tight">
-          Never Miss a Class. <br />
-          <span className="text-[#E0B0FF]">Track Bunks &amp; Deadlines in 3D.</span>
-        </h1>
-
-        <p className="text-base md:text-lg text-white/70 max-w-2xl mx-auto">
-          Synchronize your college timetable across Android &amp; Web with real-time class progress tickers, intelligent bunk manager, exam countdowns, and instant cloud sync.
-        </p>
-
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-          <a
-            href="/dashboard"
-            className="px-8 py-3.5 rounded-full bg-[#E0B0FF] text-black font-extrabold hover:bg-white transition-all shadow-lg shadow-[#E0B0FF]/20"
-          >
-            Open Web Dashboard 🚀
-          </a>
-          <a
-            href="https://collegetimetable.vercel.app"
-            className="px-8 py-3.5 rounded-full glass-button text-white font-bold"
-          >
-            Download Android App 📱
-          </a>
-        </div>
-      </div>
-
-      {/* Feature Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl pt-4">
-        <div className="glass-panel p-8 text-left space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#E0B0FF]/20 border border-[#E0B0FF] flex items-center justify-center text-2xl">
-            ⚡
+    <div className="space-y-12 py-4">
+      {/* Asymmetric HUD Hero */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-6 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#00F5D4]/10 border border-[#00F5D4]/40 font-mono-tech text-[11px] font-bold text-[#00F5D4] tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-[#A3FF12] animate-pulse" />
+            SYS.TIMETABLE // FUSION TELEMETRY
           </div>
-          <h3 className="text-xl font-bold text-white">Live Session Tickers</h3>
-          <p className="text-sm text-white/70">
-            Real-time 1-second tickers with live progress bars, remaining minutes, and next lecture countdowns.
+
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.05]">
+            COMMAND YOUR <br />
+            <span className="text-[#00F5D4]">ACADEMIC GRID.</span>
+          </h1>
+
+          <p className="text-sm sm:text-base text-white/70 max-w-xl leading-relaxed">
+            Real-time 1-second lecture telemetry, precision bunk-budget math, priority exam countdowns, and instant Firestore sync between Web &amp; Android.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href="/dashboard"
+              className="px-6 py-3 hud-btn-primary font-mono-tech text-xs tracking-wider"
+            >
+              LAUNCH COMMAND DECK &rarr;
+            </Link>
+            <Link
+              href="/login"
+              className="px-6 py-3 hud-btn-ghost font-mono-tech text-xs tracking-wider"
+            >
+              SYNC ACCOUNT
+            </Link>
+          </div>
+
+          {/* Quick Telemetry Strip */}
+          <div className="grid grid-cols-3 gap-3 pt-4">
+            <div className="hud-panel p-3.5">
+              <div className="font-mono-tech text-[10px] text-white/50">SYNC LATENCY</div>
+              <div className="font-mono-tech text-lg font-bold text-[#00F5D4]">REALTIME</div>
+            </div>
+            <div className="hud-panel p-3.5">
+              <div className="font-mono-tech text-[10px] text-white/50">BUNK ENGINE</div>
+              <div className="font-mono-tech text-lg font-bold text-[#A3FF12]">EXACT</div>
+            </div>
+            <div className="hud-panel p-3.5">
+              <div className="font-mono-tech text-[10px] text-white/50">PLATFORMS</div>
+              <div className="font-mono-tech text-lg font-bold text-[#5B6CFF]">WEB + APK</div>
+            </div>
+          </div>
+        </div>
+
+        {/* 3D Orbital Core Viewport */}
+        <div className="lg:col-span-6 hud-panel-active p-2 relative overflow-hidden">
+          <div className="flex items-center justify-between px-3 py-2 border-b border-white/10 font-mono-tech text-[10px] text-white/60">
+            <span>VIEWPORT // 3D ORBITAL CORE</span>
+            <span className="text-[#00F5D4]">WEBGL.ACTIVE</span>
+          </div>
+          <ThreeCanvas />
+          <div className="flex items-center justify-between px-3 py-2 border-t border-white/10 font-mono-tech text-[10px] text-white/50">
+            <span>PARALLAX: MOUSE TRACKED</span>
+            <span className="text-[#A3FF12]">60 FPS LOCKED</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Bento Capabilities Grid */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="hud-panel p-6 space-y-3 border-l-2 border-l-[#00F5D4]">
+          <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#00F5D4]">
+            <span>01 // LIVE TICKER</span>
+            <span>1000ms</span>
+          </div>
+          <h3 className="text-lg font-bold text-white">Active Session Telemetry</h3>
+          <p className="text-xs text-white/65 leading-relaxed">
+            Live progress bars, remaining class minutes, and next-slot countdowns updated every second.
           </p>
         </div>
 
-        <div className="glass-panel p-8 text-left space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-green-500/20 border border-green-400 flex items-center justify-center text-2xl">
-            🎓
+        <div className="hud-panel p-6 space-y-3 border-l-2 border-l-[#A3FF12]">
+          <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#A3FF12]">
+            <span>02 // BUNK MATH</span>
+            <span>75%–85%</span>
           </div>
-          <h3 className="text-xl font-bold text-white">Bunk &amp; Attendance Manager</h3>
-          <p className="text-sm text-white/70">
-            Smart attendance tracking calculating exactly how many classes you can safely skip or need to attend.
+          <h3 className="text-lg font-bold text-white">Smart Bunk Margin</h3>
+          <p className="text-xs text-white/65 leading-relaxed">
+            Calculates exact classes you can safely skip or must attend to stay above your target threshold.
           </p>
         </div>
 
-        <div className="glass-panel p-8 text-left space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-2xl">
-            📝
+        <div className="hud-panel p-6 space-y-3 border-l-2 border-l-[#FF2A5F]">
+          <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#FF2A5F]">
+            <span>03 // DEADLINES</span>
+            <span>ICS + PUSH</span>
           </div>
-          <h3 className="text-xl font-bold text-white">Exams &amp; Assignment Tracker</h3>
-          <p className="text-sm text-white/70">
-            Priority-sorted countdown manager for midterms, assignments, and finals with automated reminders.
+          <h3 className="text-lg font-bold text-white">Exam &amp; Task Radar</h3>
+          <p className="text-xs text-white/65 leading-relaxed">
+            Priority-ranked midterm and assignment countdowns with one-click .ics calendar export.
           </p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

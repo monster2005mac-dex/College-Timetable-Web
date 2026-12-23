@@ -299,7 +299,12 @@ fun GlassExamDialog(
             hazeState = hazeState,
             modifier = Modifier.fillMaxWidth(),
             shape = GlassDialogShape,
-            shadowElevation = 24.dp
+            shadowElevation = 24.dp,
+            glassColor = Color(0xFF1B1926),
+            glassAlphaTop = 0.96f,
+            glassAlphaBottom = 0.92f,
+            borderAlphaTop = 0.6f,
+            borderAlphaBottom = 0.15f
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -330,8 +335,8 @@ fun GlassExamDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.12f))
-                        .border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                        .background(Color(0xFF282536))
+                        .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
                         .clickable { pickDate() }
                         .padding(14.dp)
                 ) {

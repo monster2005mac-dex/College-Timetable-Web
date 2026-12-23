@@ -123,7 +123,7 @@ fun getWeekInfo(
     val days = (0 until 7).map { offset ->
         val date = startOfWeek.plusDays(offset.toLong())
         val dayVal = date.dayOfWeek.value // 1=Mon ... 7=Sun
-        val dayEntries = entries.filter { it.day == dayVal }
+        val dayEntries = entries.filter { matchesDate(it, date) }
         val colors = dayEntries.take(3).map { classColors[it.colorIndex % classColors.size] }
 
         WeekDayInfo(
@@ -151,11 +151,10 @@ fun getWeekInfo(
 /** Evaluates precision real-time class progress & countdown status relative to current LocalDateTime */
 fun getClassProgressStatus(
     entry: ClassEntry,
-    selectedDayVal: Int,
-    todayVal: Int,
+    isTodaySelected: Boolean,
     currentDateTime: LocalDateTime
 ): ClassProgressStatus {
-    if (selectedDayVal != todayVal) return ClassProgressStatus.OtherDay
+    if (!isTodaySelected) return ClassProgressStatus.OtherDay
 
     val nowMin = currentDateTime.hour * 60 + currentDateTime.minute
     val currentSecInMin = currentDateTime.second
