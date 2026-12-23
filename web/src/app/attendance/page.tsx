@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import {
+  AttendanceLogEntry,
   AttendanceRecord,
   ClassEntry,
   subscribeAttendance,
+  subscribeAttendanceLogs,
   subscribeEntries,
+  saveAttendanceLog,
   saveAttendanceRecord,
 } from "@/lib/firestore";
 
@@ -48,9 +51,13 @@ export default function AttendancePage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [targetPct, setTargetPct] = useState<number>(75);
+  const [selectedDate, setSelectedDate] = useState<string>(
+    new Date().toISOString().slice(0, 10)
+  );
 
   const [entries, setEntries] = useState<ClassEntry[]>([]);
   const [attendance, setAttendance] = useState<Record<string, AttendanceRecord>>({});
+  const [logs, setLogs] = useState<AttendanceLogEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -65,15 +72,43 @@ export default function AttendancePage() {
     if (!user) return;
     const unSubEntries = subscribeEntries(user.uid, setEntries);
     const unSubAttendance = subscribeAttendance(user.uid, setAttendance);
+    const unSubLogs = subscribeAttendanceLogs(user.uid, setLogs);
     return () => {
       unSubEntries();
       unSubAttendance();
+      unSubLogs();
     };
   }, [user]);
 
   const subjects = Array.from(
-    new Set([...entries.map((e) => e.subject), ...Object.keys(attendance)])
+    new Set([
+      ...entries.map((e) => e.subject),
+      ...Object.keys(attendance),
+      ...logs.map((l) => l.subject),
+    ])
   ).filter(Boolean);
+
+  // Separate date-wise lookup for the currently selected date
+  const logsForSelectedDate = useMemo(() => {
+    const map: Record<string, AttendanceLogEntry> = {};
+    logs
+      .filter((l) => l.dateIso === selectedDate)
+      .forEach((l) => {
+        map[l.subject] = l;
+      });
+    return map;
+  }, [logs, selectedDate]);
+
+  // Group all logs by dateIso for the date-wise history feed
+  const logsByDate = useMemo(() => {
+    const grouped: Record<string, AttendanceLogEntry[]> = {};
+    logs.forEach((l) => {
+      if (l.attended === 0 && l.missed === 0) return;
+      if (!grouped[l.dateIso]) grouped[l.dateIso] = [];
+      grouped[l.dateIso].push(l);
+    });
+    return Object.entries(grouped).sort(([a], [b]) => b.localeCompare(a));
+  }, [logs]);
 
   const totalAttended = Object.values(attendance).reduce((s, r) => s + r.attended, 0);
   const totalConducted = Object.values(attendance).reduce(
@@ -97,12 +132,26 @@ export default function AttendancePage() {
       percentage: 100,
     };
 
-    const newAttended = Math.max(0, current.attended + deltaAttended);
-    const newMissed = Math.max(0, current.missed + deltaMissed);
+    const dateLog = logsForSelectedDate[subject] || {
+      id: `${selectedDate}__${subject.replace(/\//g, "_")}`,
+      dateIso: selectedDate,
+      subject,
+      attended: 0,
+      missed: 0,
+      updatedAt: Date.now(),
+    };
+
+    const nextDateAttended = Math.max(0, dateLog.attended + deltaAttended);
+    const nextDateMissed = Math.max(0, dateLog.missed + deltaMissed);
+    const actualDeltaAttended = nextDateAttended - dateLog.attended;
+    const actualDeltaMissed = nextDateMissed - dateLog.missed;
+
+    const newAttended = Math.max(0, current.attended + actualDeltaAttended);
+    const newMissed = Math.max(0, current.missed + actualDeltaMissed);
     const newTotal = newAttended + newMissed;
     const newPct = newTotal === 0 ? 100 : (newAttended / newTotal) * 100;
 
-    const updated: AttendanceRecord = {
+    const updatedRecord: AttendanceRecord = {
       subject,
       attended: newAttended,
       missed: newMissed,
@@ -110,9 +159,19 @@ export default function AttendancePage() {
       percentage: newPct,
     };
 
+    const updatedLog: AttendanceLogEntry = {
+      ...dateLog,
+      attended: nextDateAttended,
+      missed: nextDateMissed,
+      updatedAt: Date.now(),
+    };
+
     try {
       setError(null);
-      await saveAttendanceRecord(user.uid, updated);
+      await Promise.all([
+        saveAttendanceLog(user.uid, updatedLog),
+        saveAttendanceRecord(user.uid, updatedRecord),
+      ]);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to save attendance");
     }
@@ -121,36 +180,55 @@ export default function AttendancePage() {
   return (
     <div className="space-y-6">
       {/* Telemetry Header */}
-      <div className="hud-panel-active p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="hud-panel-active p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-1">
           <div className="font-mono-tech text-[11px] text-[#00F5D4] tracking-wider">
-            BUNK.ENGINE // ATTENDANCE TELEMETRY
+            BUNK.ENGINE // DATE-WISE ATTENDANCE TELEMETRY
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white">
             Attendance &amp; Bunk Manager
           </h1>
           <p className="font-mono-tech text-xs text-white/65">
-            OVERALL: {totalAttended}/{totalConducted} ({overallPct.toFixed(1)}%)
+            OVERALL: {totalAttended}/{totalConducted} ({overallPct.toFixed(1)}%) &bull; LOGGING FOR{" "}
+            <span className="text-[#00F5D4] font-bold">{selectedDate}</span>
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="font-mono-tech text-[11px] text-white/60 mr-1">
-            TARGET:
-          </span>
-          {[75, 80, 85].map((pct) => (
-            <button
-              key={pct}
-              onClick={() => setTargetPct(pct)}
-              className={`px-3.5 py-1.5 rounded-md font-mono-tech text-xs font-bold border transition-all ${
-                targetPct === pct
-                  ? "bg-[#00F5D4] text-[#05070B] border-[#00F5D4]"
-                  : "bg-black/40 text-white/75 border-white/15 hover:border-[#00F5D4]/50"
-              }`}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="attendance-date"
+              className="font-mono-tech text-[11px] text-white/60"
             >
-              {pct}%
-            </button>
-          ))}
+              DATE:
+            </label>
+            <input
+              id="attendance-date"
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="px-3 py-1.5 rounded-md bg-black/50 border border-[#00F5D4]/40 text-white font-mono-tech text-xs focus:outline-none focus:border-[#00F5D4]"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono-tech text-[11px] text-white/60 mr-1">
+              TARGET:
+            </span>
+            {[75, 80, 85].map((pct) => (
+              <button
+                key={pct}
+                onClick={() => setTargetPct(pct)}
+                className={`px-3 py-1.5 rounded-md font-mono-tech text-xs font-bold border transition-all ${
+                  targetPct === pct
+                    ? "bg-[#00F5D4] text-[#05070B] border-[#00F5D4]"
+                    : "bg-black/40 text-white/75 border-white/15 hover:border-[#00F5D4]/50"
+                }`}
+              >
+                {pct}%
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -178,6 +256,10 @@ export default function AttendancePage() {
               totalConducted: 0,
               percentage: 100,
             };
+            const dateRec = logsForSelectedDate[sub] || {
+              attended: 0,
+              missed: 0,
+            };
             const advice = computeBunkAdvice(
               rec.attended,
               rec.totalConducted,
@@ -195,8 +277,11 @@ export default function AttendancePage() {
                   <div className="space-y-1 min-w-0">
                     <h3 className="text-lg font-bold text-white truncate">{sub}</h3>
                     <p className="font-mono-tech text-xs text-white/60">
-                      {rec.attended} PRESENT &bull; {rec.missed} BUNKED &bull;{" "}
-                      {rec.totalConducted} TOTAL
+                      TOTAL: {rec.attended}P &bull; {rec.missed}B &bull;{" "}
+                      {rec.totalConducted} CLASSES
+                    </p>
+                    <p className="font-mono-tech text-[11px] text-[#00F5D4]">
+                      ON {selectedDate}: {dateRec.attended} PRESENT &bull; {dateRec.missed} BUNKED
                     </p>
                   </div>
                   <span
@@ -218,7 +303,7 @@ export default function AttendancePage() {
                   />
                 </div>
 
-                {/* Advice + Controls */}
+                {/* Advice + Date-Wise Controls */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <span
                     className={`font-mono-tech text-[10px] px-2.5 py-1 rounded font-bold border ${
@@ -233,8 +318,8 @@ export default function AttendancePage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleUpdate(sub, -1, 0)}
-                      disabled={rec.attended === 0}
-                      title="Undo 1 present"
+                      disabled={dateRec.attended === 0}
+                      title={`Undo 1 present on ${selectedDate}`}
                       className="px-2 py-1.5 rounded-md bg-white/5 border border-white/15 font-mono-tech text-[11px] font-bold text-white/70 hover:border-white/40 disabled:opacity-30"
                     >
                       -1
@@ -247,8 +332,8 @@ export default function AttendancePage() {
                     </button>
                     <button
                       onClick={() => handleUpdate(sub, 0, -1)}
-                      disabled={rec.missed === 0}
-                      title="Undo 1 bunked"
+                      disabled={dateRec.missed === 0}
+                      title={`Undo 1 bunked on ${selectedDate}`}
                       className="px-2 py-1.5 rounded-md bg-white/5 border border-white/15 font-mono-tech text-[11px] font-bold text-white/70 hover:border-white/40 disabled:opacity-30"
                     >
                       -1
@@ -266,6 +351,61 @@ export default function AttendancePage() {
           })}
         </div>
       )}
+
+      {/* Date-Wise History Log */}
+      <div className="hud-panel p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div>
+            <div className="font-mono-tech text-[10px] text-[#00F5D4]">
+              SEPARATE DATE-WISE RECORDS // ATTENDANCE_LOGS
+            </div>
+            <h2 className="text-lg font-bold text-white">Date-Wise History</h2>
+          </div>
+          <span className="font-mono-tech text-xs text-white/55">
+            {logsByDate.length} {logsByDate.length === 1 ? "DATE" : "DATES"}
+          </span>
+        </div>
+
+        {logsByDate.length === 0 ? (
+          <p className="font-mono-tech text-xs text-white/45 py-4 text-center">
+            NO DATE-WISE LOGS RECORDED YET. SELECT A DATE ABOVE AND MARK ATTENDANCE.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {logsByDate.map(([dateIso, items]) => (
+              <div
+                key={dateIso}
+                className="p-4 rounded-lg bg-black/40 border border-white/10 space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDate(dateIso)}
+                    className="font-mono-tech text-xs font-bold text-[#00F5D4] hover:underline"
+                  >
+                    {dateIso}
+                  </button>
+                  <span className="font-mono-tech text-[10px] text-white/50">
+                    {items.length} {items.length === 1 ? "SUBJECT" : "SUBJECTS"}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {items.map((item) => (
+                    <span
+                      key={item.id}
+                      className="px-2.5 py-1 rounded bg-white/5 border border-white/10 font-mono-tech text-[11px] text-white/85"
+                    >
+                      {item.subject}:{" "}
+                      <span className="text-[#A3FF12]">{item.attended}P</span> /{" "}
+                      <span className="text-[#FF8BA7]">{item.missed}B</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

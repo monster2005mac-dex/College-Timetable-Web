@@ -20,7 +20,7 @@ object FirestoreSyncManager {
         }
 
         val userDocument = db.collection("users").document(user.uid)
-        val collectionNames = listOf("entries", "attendance", "exams", "profile", "notes")
+        val collectionNames = listOf("entries", "attendance", "attendance_logs", "exams", "profile", "notes")
         val documents = mutableListOf<DocumentReference>()
 
         fun deleteBatch(offset: Int) {
@@ -84,6 +84,7 @@ object FirestoreSyncManager {
 
     fun syncAttendanceToCloud(record: AttendanceRecord) {
         val user = auth.currentUser ?: return
+        val safeId = record.subject.replace("/", "_")
         val map = mapOf(
             "subject" to record.subject,
             "attended" to record.attended,
@@ -92,7 +93,24 @@ object FirestoreSyncManager {
             "percentage" to record.percentage
         )
         db.collection("users").document(user.uid)
-            .collection("attendance").document(record.subject)
+            .collection("attendance").document(safeId)
+            .set(map)
+    }
+
+    fun syncAttendanceLogToCloud(entry: AttendanceLogEntry) {
+        val user = auth.currentUser ?: return
+        val safeSubject = entry.subject.replace("/", "_")
+        val docId = "${entry.dateIso}__${safeSubject}"
+        val map = mapOf(
+            "id" to docId,
+            "dateIso" to entry.dateIso,
+            "subject" to entry.subject,
+            "attended" to entry.attended,
+            "missed" to entry.missed,
+            "updatedAt" to entry.updatedAt
+        )
+        db.collection("users").document(user.uid)
+            .collection("attendance_logs").document(docId)
             .set(map)
     }
 

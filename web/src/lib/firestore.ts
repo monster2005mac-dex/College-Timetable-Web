@@ -32,6 +32,15 @@ export interface AttendanceRecord {
   percentage: number;
 }
 
+export interface AttendanceLogEntry {
+  id: string;
+  dateIso: string;
+  subject: string;
+  attended: number;
+  missed: number;
+  updatedAt: number;
+}
+
 export interface ExamEntry {
   id: string;
   title: string;
@@ -70,10 +79,11 @@ export async function saveUserProfile(userId: string, profile: UserProfile) {
 
 export async function getUserDataExport(userId: string) {
   const userCollection = (name: string) => collection(db, "users", userId, name);
-  const [profileSnapshot, entriesSnapshot, attendanceSnapshot, examsSnapshot] = await Promise.all([
+  const [profileSnapshot, entriesSnapshot, attendanceSnapshot, attendanceLogsSnapshot, examsSnapshot] = await Promise.all([
     getDoc(doc(db, "users", userId, "profile", "details")),
     getDocs(userCollection("entries")),
     getDocs(userCollection("attendance")),
+    getDocs(userCollection("attendance_logs")),
     getDocs(userCollection("exams")),
   ]);
 
@@ -82,13 +92,14 @@ export async function getUserDataExport(userId: string) {
     profile: profileSnapshot.exists() ? profileSnapshot.data() : {},
     schedule: entriesSnapshot.docs.map((entry) => ({ ...entry.data(), id: entry.id })),
     attendance: attendanceSnapshot.docs.map((record) => ({ ...record.data(), id: record.id })),
+    attendanceLogs: attendanceLogsSnapshot.docs.map((log) => ({ ...log.data(), id: log.id })),
     exams: examsSnapshot.docs.map((exam) => ({ ...exam.data(), id: exam.id })),
   };
 }
 
 export async function clearUserFirestoreData(userId: string) {
   const userPath = ["users", userId] as const;
-  const collectionNames = ["entries", "attendance", "exams", "profile", "notes"] as const;
+  const collectionNames = ["entries", "attendance", "attendance_logs", "exams", "profile", "notes"] as const;
 
   for (const collectionName of collectionNames) {
     const snapshot = await getDocs(collection(db, ...userPath, collectionName));
@@ -155,6 +166,33 @@ export async function saveAttendanceRecord(
   const safeId = record.subject.replace(/\//g, "_");
   const docRef = doc(db, "users", userId, "attendance", safeId);
   await setDoc(docRef, record);
+}
+
+// Real-time Date-Wise Attendance Logs listener
+export function subscribeAttendanceLogs(
+  userId: string,
+  onUpdate: (logs: AttendanceLogEntry[]) => void
+) {
+  const colRef = collection(db, "users", userId, "attendance_logs");
+  return onSnapshot(colRef, (snapshot) => {
+    const list: AttendanceLogEntry[] = [];
+    snapshot.forEach((d) => {
+      list.push({ ...(d.data() as AttendanceLogEntry), id: d.id });
+    });
+    list.sort((a, b) => b.dateIso.localeCompare(a.dateIso) || b.updatedAt - a.updatedAt);
+    onUpdate(list);
+  });
+}
+
+// Save Date-Wise Attendance Log in separate date-keyed document
+export async function saveAttendanceLog(
+  userId: string,
+  entry: AttendanceLogEntry
+) {
+  const safeSubject = entry.subject.replace(/\//g, "_");
+  const docId = `${entry.dateIso}__${safeSubject}`;
+  const docRef = doc(db, "users", userId, "attendance_logs", docId);
+  await setDoc(docRef, { ...entry, id: docId });
 }
 
 // Real-time Exams listener

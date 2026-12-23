@@ -39,6 +39,16 @@ data class AttendanceRecord(
     }
 }
 
+/** Separate date-wise attendance log entry */
+data class AttendanceLogEntry(
+    val id: String,
+    val dateIso: String,
+    val subject: String,
+    val attended: Int = 0,
+    val missed: Int = 0,
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
 sealed class BunkAdvice {
     data class SafeToSkip(val skipCount: Int) : BunkAdvice()
     data class NeedToAttend(val attendCount: Int) : BunkAdvice()
@@ -86,6 +96,46 @@ class AttendanceRepository(context: Context) {
             )
         }
         prefs.edit().putString("records", arr.toString()).apply()
+    }
+
+    fun loadLogs(): List<AttendanceLogEntry> {
+        val raw = prefs.getString("date_logs", null) ?: return emptyList()
+        return try {
+            val list = mutableListOf<AttendanceLogEntry>()
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                list.add(
+                    AttendanceLogEntry(
+                        id = obj.getString("id"),
+                        dateIso = obj.getString("dateIso"),
+                        subject = obj.getString("subject"),
+                        attended = obj.optInt("attended", 0),
+                        missed = obj.optInt("missed", 0),
+                        updatedAt = obj.optLong("updatedAt", 0L)
+                    )
+                )
+            }
+            list.sortedByDescending { it.dateIso }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveAllLogs(logs: List<AttendanceLogEntry>) {
+        val arr = JSONArray()
+        logs.forEach { l ->
+            arr.put(
+                JSONObject()
+                    .put("id", l.id)
+                    .put("dateIso", l.dateIso)
+                    .put("subject", l.subject)
+                    .put("attended", l.attended)
+                    .put("missed", l.missed)
+                    .put("updatedAt", l.updatedAt)
+            )
+        }
+        prefs.edit().putString("date_logs", arr.toString()).apply()
     }
 
     fun clearAll() {
