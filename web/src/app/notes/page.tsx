@@ -75,21 +75,31 @@ export default function NotesPage() {
   };
 
   return (
-    <div className="space-y-6 py-4 max-w-4xl mx-auto">
-      <section className="glass-panel p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="eyebrow"><CheckSquare size={13} /> SOLARIS NOTES</div>
-          <h1 className="text-2xl font-extrabold text-white mt-1">Tasks &amp; study notes</h1>
-          <p className="text-xs text-white/70">Keep homework, lab links, and exam prep synced across Web &amp; Android.</p>
+    <div className="space-y-6 max-w-4xl mx-auto">
+      <section className="hud-panel-active p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-[#00F5D4] tracking-wider">
+            <CheckSquare size={13} />
+            NOTES.MODULE // TASK LOG
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">
+            Tasks &amp; Study Notes
+          </h1>
+          <p className="text-xs text-white/60">
+            Synced homework, lab links, and exam prep across Web &amp; Android.
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+
+        <div className="flex flex-wrap gap-1.5">
           {["All", ...subjects].map((sub) => (
             <button
               key={sub}
               type="button"
               onClick={() => setFilterSubject(sub)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                filterSubject === sub ? "bg-[var(--accent)] text-[#FFFDF9]" : "glass-panel text-white/75 hover:text-white"
+              className={`px-3 py-1.5 rounded-md font-mono-tech text-[11px] font-bold border transition-all ${
+                filterSubject === sub
+                  ? "bg-[#00F5D4] text-[#05070B] border-[#00F5D4]"
+                  : "bg-black/40 text-white/70 border-white/15 hover:border-[#00F5D4]/50"
               }`}
             >
               {sub}
@@ -98,79 +108,100 @@ export default function NotesPage() {
         </div>
       </section>
 
-      <form onSubmit={handleAdd} className="glass-panel p-6 space-y-4">
+      <form onSubmit={handleAdd} className="hud-panel p-5 space-y-3.5">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Task or note title…"
-            className="md:col-span-2 rounded-xl border border-white/15 bg-black/30 px-4 py-2.5 text-sm text-white outline-none focus:border-[var(--accent)]"
+            placeholder="Task or note title..."
+            className="md:col-span-2 rounded-lg border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-white/35 outline-none focus:border-[#00F5D4]"
           />
           <select
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="rounded-xl border border-white/15 bg-[#101517] px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--accent)]"
+            className="rounded-lg border border-white/15 bg-black/50 px-3 py-2.5 font-mono-tech text-xs text-white outline-none focus:border-[#00F5D4]"
           >
             {subjects.map((sub) => (
-              <option key={sub} value={sub}>{sub}</option>
+              <option key={sub} value={sub}>
+                {sub}
+              </option>
             ))}
           </select>
         </div>
+
         <div className="flex flex-col md:flex-row gap-3">
           <input
             type="text"
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Details, chapter, or link (optional)…"
-            className="flex-1 rounded-xl border border-white/15 bg-black/30 px-4 py-2.5 text-sm text-white outline-none focus:border-[var(--accent)]"
+            placeholder="Details, chapter, or link (optional)..."
+            className="flex-1 rounded-lg border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-white/35 outline-none focus:border-[#00F5D4]"
           />
           <button
             type="submit"
             disabled={!title.trim()}
-            className="button-primary px-6 disabled:opacity-50"
+            className="px-5 py-2.5 hud-btn-primary font-mono-tech text-xs tracking-wider inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
           >
-            <Plus size={15} /> Add note
+            <Plus size={14} /> ADD NOTE
           </button>
         </div>
       </form>
 
       <div className="space-y-3">
         {visibleNotes.length === 0 ? (
-          <div className="glass-panel p-10 text-center text-sm text-white/60">
-            No notes yet. Add a task or study reminder above.
+          <div className="hud-panel p-10 text-center font-mono-tech text-xs text-white/50">
+            NO NOTES LOGGED IN THIS FILTER.
           </div>
         ) : (
           visibleNotes.map((note) => (
             <div
               key={note.id}
-              className="glass-panel p-4 flex items-center justify-between gap-4"
+              className={`hud-panel p-4 flex items-center justify-between gap-4 border-l-4 ${
+                note.isDone ? "border-l-white/20 opacity-65" : "border-l-[#00F5D4]"
+              }`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
-                  aria-label={note.isDone ? `Mark ${note.title} incomplete` : `Mark ${note.title} done`}
-                  onClick={() => user && saveNoteEntry(user.uid, { ...note, isDone: !note.isDone, updatedAt: Date.now() })}
-                  className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                    note.isDone ? "bg-[var(--accent)] border-[var(--accent)] text-[#FFFDF9]" : "border-white/30 text-transparent hover:border-[var(--accent)]"
+                  aria-label={
+                    note.isDone ? `Mark ${note.title} incomplete` : `Mark ${note.title} done`
+                  }
+                  onClick={() =>
+                    user &&
+                    saveNoteEntry(user.uid, {
+                      ...note,
+                      isDone: !note.isDone,
+                      updatedAt: Date.now(),
+                    })
+                  }
+                  className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                    note.isDone
+                      ? "bg-[#A3FF12] border-[#A3FF12] text-[#05070B]"
+                      : "border-white/30 text-transparent hover:border-[#00F5D4]"
                   }`}
                 >
                   <Check size={14} />
                 </button>
                 <div className="min-w-0">
-                  <p className={`text-sm font-bold truncate ${note.isDone ? "line-through text-white/45" : "text-white"}`}>
+                  <p
+                    className={`text-sm font-bold truncate ${
+                      note.isDone ? "line-through text-white/45" : "text-white"
+                    }`}
+                  >
                     {note.title}
                   </p>
-                  <p className="text-xs text-white/60 truncate">
-                    {[note.subject, note.content].filter(Boolean).join(" · ")}
+                  <p className="font-mono-tech text-[11px] text-white/55 truncate">
+                    {[note.subject, note.content].filter(Boolean).join(" • ")}
                   </p>
                 </div>
               </div>
+
               <button
                 type="button"
                 aria-label={`Delete ${note.title}`}
                 onClick={() => user && deleteNoteEntry(user.uid, note.id)}
-                className="p-2 rounded-full text-[#B43C32]/80 hover:bg-red-500/15 hover:text-[#B43C32]"
+                className="p-2 rounded-md text-[#FF2A5F]/80 hover:bg-[#FF2A5F]/15 hover:text-[#FF2A5F] transition-colors"
               >
                 <Trash2 size={15} />
               </button>

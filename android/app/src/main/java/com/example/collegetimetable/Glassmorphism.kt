@@ -90,36 +90,66 @@ fun AmbientAuraBackground(accentColor: Color) {
         label = "orb2_offset"
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Top Left Glowing Orb
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(OrbitBackground)
+    ) {
+        // Architectural 40dp Micro-Grid
+        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+            val stepPx = 40.dp.toPx()
+            val lineColor = OrbitLime.copy(alpha = 0.055f)
+            var x = 0f
+            while (x <= size.width) {
+                drawLine(
+                    color = lineColor,
+                    start = androidx.compose.ui.geometry.Offset(x, 0f),
+                    end = androidx.compose.ui.geometry.Offset(x, size.height),
+                    strokeWidth = 1f
+                )
+                x += stepPx
+            }
+            var y = 0f
+            while (y <= size.height) {
+                drawLine(
+                    color = lineColor,
+                    start = androidx.compose.ui.geometry.Offset(0f, y),
+                    end = androidx.compose.ui.geometry.Offset(size.width, y),
+                    strokeWidth = 1f
+                )
+                y += stepPx
+            }
+        }
+
+        // Top Left Hyper Cyan Glow
         Box(
             modifier = Modifier
-                .size(320.dp)
+                .size(300.dp)
                 .offset(x = (-60).dp + orb1Offset.dp, y = (-40).dp + (orb1Offset / 2).dp)
-                .blur(80.dp)
+                .blur(90.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            accentColor.copy(alpha = 0.14f),
+                            OrbitLime.copy(alpha = 0.24f),
                             Color.Transparent
                         )
                     )
                 )
         )
 
-        // Bottom Right Glowing Orb
+        // Bottom Right Electric Indigo Glow
         Box(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .size(380.dp)
+                .size(340.dp)
                 .offset(x = 80.dp + orb2Offset.dp, y = 60.dp + orb2Offset.dp)
-                .blur(90.dp)
+                .blur(95.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            accentColor.copy(alpha = 0.35f),
+                            OrbitViolet.copy(alpha = 0.24f),
                             Color.Transparent
                         )
                     )
@@ -159,7 +189,7 @@ fun GlassPanel(
 
     val isApi31Plus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val fallbackTint = if (isApi31Plus) Color.Black.copy(alpha = 0.16f) else OrbitSurfaceTop.copy(alpha = 0.92f)
-    val resolvedBorderColor = if (glassColor == OrbitSurfaceTop) OrbitLine else glassColor.copy(alpha = 0.35f)
+    val resolvedBorderColor = if (glassColor == OrbitSurfaceTop) OrbitLine else glassColor.copy(alpha = 0.45f)
 
     var panelModifier = modifier
         .graphicsLayer {

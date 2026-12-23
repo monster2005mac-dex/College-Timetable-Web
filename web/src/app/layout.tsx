@@ -32,6 +32,8 @@ const navLinks = [
   { href: "/calendar", label: "CALENDAR" },
   { href: "/attendance", label: "BUNKS" },
   { href: "/exams", label: "EXAMS" },
+  { href: "/notes", label: "NOTES" },
+  { href: "/profile", label: "PROFILE" },
   { href: "/settings", label: "SYS" },
 ];
 

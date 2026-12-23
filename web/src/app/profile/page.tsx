@@ -4,9 +4,20 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { ArrowLeft, CheckCircle2, Download, ImagePlus, Link2, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Download,
+  ImagePlus,
+  Link2,
+  UserRound,
+} from "lucide-react";
 import { auth } from "@/lib/firebase";
-import { getUserDataExport, saveUserProfile, subscribeUserProfile } from "@/lib/firestore";
+import {
+  getUserDataExport,
+  saveUserProfile,
+  subscribeUserProfile,
+} from "@/lib/firestore";
 import { parseDriveImageLink } from "@/lib/profileImage";
 
 export default function ProfilePage() {
@@ -26,7 +37,9 @@ export default function ProfilePage() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      setProfileName(currentUser?.displayName || currentUser?.email?.split("@")[0] || "Student");
+      setProfileName(
+        currentUser?.displayName || currentUser?.email?.split("@")[0] || "Student"
+      );
       setAuthReady(true);
       if (!currentUser) router.replace("/login");
     });
@@ -42,19 +55,23 @@ export default function ProfilePage() {
 
     return subscribeUserProfile(user.uid, (profile) => {
       setDriveUrl(profile.profileDriveUrl ?? "");
-      setProfileName(profile.displayName || user.displayName || user.email?.split("@")[0] || "Student");
+      setProfileName(
+        profile.displayName || user.displayName || user.email?.split("@")[0] || "Student"
+      );
       setSavedImageUrl(profile.profileImageUrl ?? "");
       setFailedImageUrl("");
     });
   }, [user]);
 
-  const displayName = profileName || user?.displayName || user?.email?.split("@")[0] || "Student";
+  const displayName =
+    profileName || user?.displayName || user?.email?.split("@")[0] || "Student";
   const avatarInitial = displayName.trim().charAt(0).toUpperCase() || "S";
-  const imageUrl = savedImageUrl && failedImageUrl !== savedImageUrl
-    ? savedImageUrl
-    : user?.photoURL && failedImageUrl !== user.photoURL
-      ? user.photoURL
-      : "";
+  const imageUrl =
+    savedImageUrl && failedImageUrl !== savedImageUrl
+      ? savedImageUrl
+      : user?.photoURL && failedImageUrl !== user.photoURL
+        ? user.photoURL
+        : "";
 
   const saveProfileName = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -91,11 +108,13 @@ export default function ProfilePage() {
         ...exportData,
         account: { email: user.email, displayName },
       };
-      const blob = new Blob([JSON.stringify(fileData, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(fileData, null, 2)], {
+        type: "application/json",
+      });
       const downloadUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = downloadUrl;
-      link.download = `campus-orbit-data-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `chrono-grid-data-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -136,48 +155,95 @@ export default function ProfilePage() {
   };
 
   if (!authReady || !user) {
-    return <div className="loading-state" role="status"><span className="loading-orb" />Loading profile…</div>;
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="hud-panel-active px-6 py-4 font-mono-tech text-sm text-[#00F5D4] animate-pulse">
+          LOADING OPERATOR PROFILE...
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="profile-page py-4">
-      <Link href="/dashboard" className="profile-back-link"><ArrowLeft size={14} /> Back to schedule</Link>
-      <div className="profile-heading">
-        <div className="eyebrow"><UserRound size={13} /> YOUR ACCOUNT</div>
-        <h1>Make it <span>yours.</span></h1>
-        <p>Customize your profile and keep a copy of your Solaris data.</p>
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <div className="flex items-center justify-between">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 font-mono-tech text-xs text-[#00F5D4] hover:underline"
+        >
+          <ArrowLeft size={14} /> BACK TO COMMAND DECK
+        </Link>
       </div>
 
-      <div className="profile-layout">
-        <section className="profile-preview-card" aria-label="Profile preview">
-          <div className="profile-preview-orbit" aria-hidden="true"><i /><i /><i /></div>
-          <div className="profile-preview-avatar">
+      <div className="hud-panel-active p-6 space-y-1">
+        <div className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-[#00F5D4] tracking-wider">
+          <UserRound size={13} /> OPERATOR.PROFILE // IDENTITY
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-white">
+          Operator Identity &amp; Vault
+        </h1>
+        <p className="text-xs text-white/60">
+          Customize your synced profile and export a full JSON backup of your data.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Preview Card */}
+        <section className="lg:col-span-5 hud-panel-active p-6 flex flex-col items-center justify-between text-center space-y-5">
+          <div className="w-full flex items-center justify-between font-mono-tech text-[10px] text-white/50">
+            <span className="inline-flex items-center gap-1.5 text-[#A3FF12]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A3FF12] animate-pulse" />
+              ACCOUNT ACTIVE
+            </span>
+            <span>ID // 01</span>
+          </div>
+
+          <div className="w-28 h-28 rounded-2xl border-2 border-[#00F5D4] bg-[#00F5D4]/10 overflow-hidden flex items-center justify-center shadow-[0_0_24px_rgba(0,245,212,0.25)]">
             {imageUrl ? (
-              <img src={imageUrl} alt={`${displayName}'s profile`} referrerPolicy="no-referrer" onError={() => setFailedImageUrl(imageUrl)} />
+              <img
+                src={imageUrl}
+                alt={`${displayName}'s profile`}
+                referrerPolicy="no-referrer"
+                onError={() => setFailedImageUrl(imageUrl)}
+                className="w-full h-full object-cover"
+              />
             ) : (
-              <span aria-hidden="true">{avatarInitial}</span>
+              <span className="font-mono-tech text-3xl font-extrabold text-[#00F5D4]">
+                {avatarInitial}
+              </span>
             )}
           </div>
-          <div className="profile-preview-copy">
-            <div className="eyebrow">SOLARIS PROFILE</div>
-            <h2>{displayName}</h2>
-            <p>{user.email}</p>
+
+          <div className="space-y-1">
+            <div className="font-mono-tech text-[10px] text-[#00F5D4]">
+              CHRONO//GRID OPERATOR
+            </div>
+            <h2 className="text-xl font-bold text-white">{displayName}</h2>
+            <p className="font-mono-tech text-xs text-white/55">{user.email}</p>
           </div>
-          <div className="profile-preview-footer"><span><i /> ACCOUNT ACTIVE</span><span>PROFILE / 01</span></div>
         </section>
 
-        <section className="profile-form-card">
-          <div className="profile-form-heading">
-            <div className="profile-form-icon"><UserRound size={17} /></div>
-            <div><h2>Profile details</h2><p>Choose the name shown across Solaris.</p></div>
-          </div>
+        {/* Forms Card */}
+        <section className="lg:col-span-7 hud-panel p-6 space-y-6">
+          {message && (
+            <div className="p-3 rounded-lg bg-[#A3FF12]/15 border border-[#A3FF12]/40 font-mono-tech text-xs text-[#A3FF12] flex items-center gap-2">
+              <CheckCircle2 size={15} /> {message}
+            </div>
+          )}
+          {error && (
+            <div className="p-3 rounded-lg bg-[#FF2A5F]/15 border border-[#FF2A5F]/50 font-mono-tech text-xs text-[#FF8BA7]">
+              ERR // {error}
+            </div>
+          )}
 
-          {message && <div className="profile-success" role="status"><CheckCircle2 size={15} />{message}</div>}
-          {error && <div className="auth-error" role="alert">{error}</div>}
-
-          <form className="profile-name-form" onSubmit={saveProfileName}>
-            <label className="profile-field" htmlFor="profile-display-name">
-              Display name
+          <form onSubmit={saveProfileName} className="space-y-3">
+            <label
+              htmlFor="profile-display-name"
+              className="block font-mono-tech text-[11px] text-white/75"
+            >
+              DISPLAY NAME
+            </label>
+            <div className="flex flex-col sm:flex-row gap-3">
               <input
                 id="profile-display-name"
                 type="text"
@@ -189,54 +255,77 @@ export default function ProfilePage() {
                   setMessage("");
                   setError("");
                 }}
+                className="flex-1 px-3.5 py-2.5 rounded-lg bg-black/50 border border-white/15 text-white text-sm focus:outline-none focus:border-[#00F5D4]"
               />
-            </label>
-            <button type="submit" className="button-primary profile-save-button" disabled={isSavingName || !profileName.trim()}>
-              {isSavingName ? "Saving…" : "Save name"}
-            </button>
+              <button
+                type="submit"
+                disabled={isSavingName || !profileName.trim()}
+                className="px-5 py-2.5 hud-btn-primary font-mono-tech text-xs disabled:opacity-40"
+              >
+                {isSavingName ? "SAVING..." : "SAVE NAME"}
+              </button>
+            </div>
           </form>
 
-          <hr className="profile-section-divider" />
+          <hr className="border-white/10" />
 
-          <div className="profile-form-heading">
-            <div className="profile-form-icon"><ImagePlus size={17} /></div>
-            <div><h2>Profile photo</h2><p>Use an image shared from Google Drive.</p></div>
-          </div>
-
-          <form onSubmit={saveProfileImage}>
-            <label className="profile-field" htmlFor="drive-photo-url">
-              Google Drive image link
-              <input
-                id="drive-photo-url"
-                type="url"
-                inputMode="url"
-                autoComplete="url"
-                maxLength={2048}
-                placeholder="https://drive.google.com/file/d/..."
-                value={driveUrl}
-                onChange={(event) => {
-                  setDriveUrl(event.target.value);
-                  setMessage("");
-                  setError("");
-                }}
-              />
-            </label>
-            <p className="profile-field-help"><Link2 size={12} /> In Google Drive, set General access to &quot;Anyone with the link&quot; and copy the file link. Anyone with that link can view the image; it is saved only to your profile in Solaris.</p>
-            <div className="profile-account"><span>Signed in as</span><strong>{user.email}</strong></div>
-            <button type="submit" className="button-primary profile-save-button" disabled={isSaving}>
-              {isSaving ? "Saving…" : driveUrl.trim() ? "Save profile photo" : "Remove profile photo"}
+          <form onSubmit={saveProfileImage} className="space-y-3">
+            <div className="flex items-center gap-2 font-mono-tech text-[11px] text-[#00F5D4]">
+              <ImagePlus size={14} /> PROFILE PHOTO (GOOGLE DRIVE LINK)
+            </div>
+            <input
+              id="drive-photo-url"
+              type="url"
+              inputMode="url"
+              autoComplete="url"
+              maxLength={2048}
+              placeholder="https://drive.google.com/file/d/..."
+              value={driveUrl}
+              onChange={(event) => {
+                setDriveUrl(event.target.value);
+                setMessage("");
+                setError("");
+              }}
+              className="w-full px-3.5 py-2.5 rounded-lg bg-black/50 border border-white/15 text-white text-sm placeholder-white/30 focus:outline-none focus:border-[#00F5D4]"
+            />
+            <p className="text-[11px] text-white/50 flex items-start gap-1.5">
+              <Link2 size={12} className="shrink-0 mt-0.5 text-[#00F5D4]" />
+              Set Google Drive access to &quot;Anyone with the link&quot; and paste the file URL.
+            </p>
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="px-5 py-2.5 hud-btn-ghost font-mono-tech text-xs disabled:opacity-40"
+            >
+              {isSaving
+                ? "SAVING..."
+                : driveUrl.trim()
+                  ? "SAVE PROFILE PHOTO"
+                  : "REMOVE PROFILE PHOTO"}
             </button>
           </form>
         </section>
       </div>
 
-      <section className="profile-export-card" aria-labelledby="profile-export-title">
+      {/* Data Export Card */}
+      <section className="hud-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 id="profile-export-title">Save all your data</h2>
-          <p>Download your profile, schedule, attendance, and exam details as a private JSON file.</p>
+          <div className="font-mono-tech text-[10px] text-[#00F5D4]">
+            VAULT.EXPORT // JSON BACKUP
+          </div>
+          <h2 className="text-lg font-bold text-white">Download All Operator Data</h2>
+          <p className="text-xs text-white/60">
+            Export your profile, timetable, attendance, and exam deadlines as JSON.
+          </p>
         </div>
-        <button type="button" className="profile-export-button" onClick={downloadAllData} disabled={isExporting}>
-          <Download size={14} /> {isExporting ? "Preparing export…" : "Download all data"}
+        <button
+          type="button"
+          onClick={downloadAllData}
+          disabled={isExporting}
+          className="px-5 py-2.5 hud-btn-primary font-mono-tech text-xs inline-flex items-center gap-2 shrink-0 disabled:opacity-40"
+        >
+          <Download size={14} />
+          {isExporting ? "EXPORTING..." : "DOWNLOAD JSON"}
         </button>
       </section>
     </div>
