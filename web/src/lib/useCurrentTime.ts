@@ -13,7 +13,7 @@ export function useCurrentTime() {
   return now;
 }
 
-export function formatMinutes(totalMin: number, is24Hour: boolean = false): String {
+export function formatMinutes(totalMin: number, is24Hour: boolean = false): string {
   const hours = Math.floor(totalMin / 60);
   const mins = totalMin % 60;
   if (is24Hour) {

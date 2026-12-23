@@ -42,6 +42,10 @@ class TimetableViewModel(app: Application) : AndroidViewModel(app) {
         commit(_entries.value.filterNot { it.id == id })
     }
 
+    fun replaceAll(list: List<ClassEntry>) {
+        commit(list)
+    }
+
     fun clearAll() {
         repo.clearAll()
         _entries.value = emptyList()

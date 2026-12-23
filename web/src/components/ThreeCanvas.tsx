@@ -10,145 +10,145 @@ export default function ThreeCanvas() {
     const mount = mountRef.current;
     if (!mount) return;
 
-    const fallback = mount.querySelector<HTMLElement>("[data-orbit-fallback]");
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
-    } catch {
-      return;
-    }
-
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    camera.position.set(0, 0.15, 7.2);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    renderer.setClearColor(0x000000, 0);
+    const camera = new THREE.PerspectiveCamera(
+      55,
+      mount.clientWidth / mount.clientHeight,
+      0.1,
+      1000
+    );
+    camera.position.z = 5.8;
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(mount.clientWidth, mount.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     mount.appendChild(renderer.domElement);
-    renderer.domElement.className = "three-scene-canvas";
-    if (fallback) fallback.hidden = true;
 
-    const group = new THREE.Group();
-    scene.add(group);
+    const coreGroup = new THREE.Group();
+    scene.add(coreGroup);
 
-    const coreGeometry = new THREE.IcosahedronGeometry(1.22, 2);
-    const coreMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x5b8def,
-      metalness: 0.32,
-      roughness: 0.2,
-      transmission: 0.42,
-      thickness: 1.4,
+    // Inner Cyber TorusKnot Core
+    const knotGeo = new THREE.TorusKnotGeometry(1.15, 0.32, 120, 18);
+    const knotMat = new THREE.MeshPhysicalMaterial({
+      color: 0x00f5d4,
+      emissive: 0x003d36,
+      metalness: 0.45,
+      roughness: 0.18,
+      wireframe: false,
       transparent: true,
-      opacity: 0.9,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.14,
+      opacity: 0.85,
     });
-    const core = new THREE.Mesh(coreGeometry, coreMaterial);
-    group.add(core);
+    const knotMesh = new THREE.Mesh(knotGeo, knotMat);
+    coreGroup.add(knotMesh);
 
-    const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xf4f5f7, wireframe: true, transparent: true, opacity: 0.2 });
-    const wireframe = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 1), wireMaterial);
-    group.add(wireframe);
+    // Outer Geodesic Wireframe Cage
+    const cageGeo = new THREE.IcosahedronGeometry(2.15, 1);
+    const cageMat = new THREE.MeshBasicMaterial({
+      color: 0x5b6cff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.42,
+    });
+    const cageMesh = new THREE.Mesh(cageGeo, cageMat);
+    coreGroup.add(cageMesh);
 
-    const orbitMaterial = new THREE.MeshStandardMaterial({ color: 0x5b8def, metalness: 0.65, roughness: 0.24 });
-    const orbit = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.018, 12, 160), orbitMaterial);
-    orbit.rotation.set(1.08, 0.1, -0.3);
-    group.add(orbit);
-    const orbitTwo = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.009, 8, 160), new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.48 }));
-    orbitTwo.rotation.set(0.65, -0.75, 0.54);
-    group.add(orbitTwo);
+    // Dual Telemetry Orbital Rings
+    const ringGeo1 = new THREE.TorusGeometry(2.65, 0.018, 12, 96);
+    const ringMat1 = new THREE.MeshBasicMaterial({
+      color: 0x00f5d4,
+      transparent: true,
+      opacity: 0.55,
+    });
+    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+    ring1.rotation.x = Math.PI / 3;
+    coreGroup.add(ring1);
 
-    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 20), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
-    bead.position.set(0.5, 1.74, 0.2);
-    group.add(bead);
+    const ringGeo2 = new THREE.TorusGeometry(2.95, 0.014, 12, 96);
+    const ringMat2 = new THREE.MeshBasicMaterial({
+      color: 0xa3ff12,
+      transparent: true,
+      opacity: 0.35,
+    });
+    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+    ring2.rotation.y = Math.PI / 4;
+    coreGroup.add(ring2);
 
-    scene.add(new THREE.AmbientLight(0xf4f5f7, 1.1));
-    const keyLight = new THREE.PointLight(0x5b8def, 18, 18);
-    keyLight.position.set(4, 3, 5);
-    scene.add(keyLight);
-    const coolLight = new THREE.PointLight(0x34d399, 12, 16);
-    coolLight.position.set(-4, -2, 3);
-    scene.add(coolLight);
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
 
-    const particleCount = 120;
-    const positions = new Float32Array(particleCount * 3);
-    for (let index = 0; index < particleCount; index += 1) {
-      const radius = 2.3 + Math.random() * 2.4;
-      const angle = Math.random() * Math.PI * 2;
-      positions[index * 3] = Math.cos(angle) * radius;
-      positions[index * 3 + 1] = (Math.random() - 0.5) * 4.4;
-      positions[index * 3 + 2] = (Math.random() - 0.5) * 3;
-    }
+    const cyanLight = new THREE.PointLight(0x00f5d4, 4, 100);
+    cyanLight.position.set(5, 5, 5);
+    scene.add(cyanLight);
+
+    const indigoLight = new THREE.PointLight(0x5b6cff, 4, 100);
+    indigoLight.position.set(-5, -4, 5);
+    scene.add(indigoLight);
+
+    // Spatial Particle Grid
+    const particleCount = 260;
     const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({ color: 0x5b8def, size: 0.024, transparent: true, opacity: 0.7 }));
+    const positions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 16;
+    }
+    particleGeometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(positions, 3)
+    );
+    const particleMaterial = new THREE.PointsMaterial({
+      color: 0x00f5d4,
+      size: 0.045,
+      transparent: true,
+      opacity: 0.6,
+    });
+    const particles = new THREE.Points(particleGeometry, particleMaterial);
     scene.add(particles);
 
-    let pointerX = 0;
-    let pointerY = 0;
-    let frameId = 0;
-    let width = 1;
-    let height = 1;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onPointerMove = (event: PointerEvent) => {
-      const bounds = mount.getBoundingClientRect();
-      pointerX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 0.4;
-      pointerY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 0.3;
+    let mouseX = 0;
+    let mouseY = 0;
+    const onMouseMove = (event: MouseEvent) => {
+      mouseX = (event.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (event.clientY / window.innerHeight - 0.5) * 2;
     };
-    const resizeObserver = new ResizeObserver(([entry]) => {
-      width = Math.max(1, entry.contentRect.width);
-      height = Math.max(1, entry.contentRect.height);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
-      if (reducedMotion.matches) renderer.render(scene, camera);
-    });
-    resizeObserver.observe(mount);
-    mount.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("mousemove", onMouseMove);
 
-    let elapsed = 0;
-    let previous = 0;
-    const animate = (time: number) => {
-      frameId = requestAnimationFrame(animate);
-      const delta = Math.min((time - previous) / 1000, 0.05);
-      previous = time;
-      if (!reducedMotion.matches) elapsed += delta;
-      group.rotation.y += (pointerX + elapsed * 0.13 - group.rotation.y) * 0.035;
-      group.rotation.x += (pointerY + Math.sin(elapsed * 0.35) * 0.045 - group.rotation.x) * 0.035;
-      particles.rotation.y = elapsed * 0.025;
+    let animationFrameId: number;
+    const animate = () => {
+      animationFrameId = requestAnimationFrame(animate);
+
+      knotMesh.rotation.x += 0.006;
+      knotMesh.rotation.y += 0.009;
+      cageMesh.rotation.x -= 0.003;
+      cageMesh.rotation.y -= 0.005;
+      ring1.rotation.z += 0.007;
+      ring2.rotation.z -= 0.005;
+      particles.rotation.y += 0.0008;
+
+      coreGroup.rotation.y += (mouseX * 0.6 - coreGroup.rotation.y) * 0.05;
+      coreGroup.rotation.x += (mouseY * 0.45 - coreGroup.rotation.x) * 0.05;
+
       renderer.render(scene, camera);
     };
-    frameId = requestAnimationFrame(animate);
+    animate();
+
+    const handleResize = () => {
+      if (!mount) return;
+      camera.aspect = mount.clientWidth / mount.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
+    };
+    window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelAnimationFrame(frameId);
-      resizeObserver.disconnect();
-      mount.removeEventListener("pointermove", onPointerMove);
-      coreGeometry.dispose();
-      coreMaterial.dispose();
-      wireframe.geometry.dispose();
-      wireMaterial.dispose();
-      orbit.geometry.dispose();
-      orbitMaterial.dispose();
-      orbitTwo.geometry.dispose();
-      (orbitTwo.material as THREE.Material).dispose();
-      bead.geometry.dispose();
-      (bead.material as THREE.Material).dispose();
-      particleGeometry.dispose();
-      (particles.material as THREE.Material).dispose();
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("resize", handleResize);
+      cancelAnimationFrame(animationFrameId);
       renderer.dispose();
-      renderer.domElement.remove();
-      if (fallback) fallback.hidden = false;
+      if (mount && renderer.domElement) {
+        mount.removeChild(renderer.domElement);
+      }
     };
   }, []);
 
-  return (
-    <div ref={mountRef} className="three-scene" aria-hidden="true">
-      <div data-orbit-fallback className="orbit-fallback">
-        <div className="orbit-fallback-ring" />
-        <div className="orbit-fallback-ring orbit-fallback-ring-two" />
-        <div className="orbit-fallback-ring orbit-fallback-ring-three" />
-        <div className="orbit-fallback-core" />
-      </div>
-    </div>
-  );
+  return <div ref={mountRef} className="w-full h-[360px] md:h-[440px] relative" />;
 }

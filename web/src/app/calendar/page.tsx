@@ -1,41 +1,29 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { ClassEntry, ExamEntry, subscribeEntries, subscribeExams } from "@/lib/firestore";
+import {
+  ClassEntry,
+  ExamEntry,
+  subscribeEntries,
+  subscribeExams,
+} from "@/lib/firestore";
 import { formatMinutes } from "@/lib/useCurrentTime";
-import EventProgressBar from "@/components/EventProgressBar";
 
-const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-function toLocalDateString(date: Date) {
-  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return localDate.toISOString().slice(0, 10);
-}
-
-function getEntriesForDate(entries: ClassEntry[], date: Date) {
-  const dateIso = toLocalDateString(date);
-  const weekday = ((date.getDay() + 6) % 7) + 1;
-  const dateEntries = entries.filter((entry) => entry.dateIso === dateIso);
-  const overriddenIds = new Set(dateEntries.map((entry) => entry.overrideOfId).filter(Boolean));
-  return [
-    ...entries.filter((entry) => (entry.dateIso === undefined || entry.dateIso === null) && entry.day === weekday && !overriddenIds.has(entry.id)),
-    ...dateEntries.filter((entry) => !entry.isCancelled),
-  ];
-}
+const dayNames = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
 export default function CalendarPage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [entries, setEntries] = useState<ClassEntry[]>([]);
   const [exams, setExams] = useState<ExamEntry[]>([]);
-  const [visibleMonth, setVisibleMonth] = useState(() => new Date());
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
-  const [dateReady, setDateReady] = useState(false);
+
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const [selectedDate, setSelectedDate] = useState<number>(now.getDate());
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -47,137 +35,157 @@ export default function CalendarPage() {
 
   useEffect(() => {
     if (!user) return;
-    const unsubscribeEntries = subscribeEntries(user.uid, setEntries);
-    const unsubscribeExams = subscribeExams(user.uid, setExams);
+    const unSub1 = subscribeEntries(user.uid, setEntries);
+    const unSub2 = subscribeExams(user.uid, setExams);
     return () => {
-      unsubscribeEntries();
-      unsubscribeExams();
+      unSub1();
+      unSub2();
     };
   }, [user]);
 
-  useEffect(() => {
-    const dateIso = new URLSearchParams(window.location.search).get("date");
-    if (dateIso && /^\d{4}-\d{2}-\d{2}$/.test(dateIso)) {
-      const parsed = new Date(`${dateIso}T12:00:00`);
-      if (!Number.isNaN(parsed.getTime()) && toLocalDateString(parsed) === dateIso) {
-        setSelectedDate(parsed);
-        setVisibleMonth(parsed);
-      }
-    }
-    setDateReady(true);
-  }, []);
-
-  const chooseDate = (date: Date) => {
-    setSelectedDate(date);
-    setVisibleMonth(date);
-    window.history.replaceState(null, "", `${window.location.pathname}?date=${toLocalDateString(date)}`);
-  };
-
-  const year = visibleMonth.getFullYear();
-  const month = visibleMonth.getMonth();
-  const monthLabel = visibleMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const leadingDays = (new Date(year, month, 1).getDay() + 6) % 7;
-  const calendarCellCount = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
-  const cells = useMemo(
-    () => Array.from({ length: calendarCellCount }, (_, index) => {
-      const dateNumber = index - leadingDays + 1;
-      return dateNumber > 0 && dateNumber <= daysInMonth ? dateNumber : null;
-    }),
-    [calendarCellCount, leadingDays, daysInMonth]
-  );
-  const selectedDateKey = toLocalDateString(selectedDate);
-  const selectedEntries = getEntriesForDate(entries, selectedDate)
+  const firstDayOffset = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
+  const monthLabel = now.toLocaleString("en-US", { month: "long", year: "numeric" });
+
+  const selectedDateObj = new Date(year, month, selectedDate);
+  const selectedIso = `${year}-${String(month + 1).padStart(2, "0")}-${String(
+    selectedDate
+  ).padStart(2, "0")}`;
+  const selectedDayOfWeek = ((selectedDateObj.getDay() + 6) % 7) + 1;
+
+  const selectedDayEntries = entries
+    .filter((e) => e.day === selectedDayOfWeek)
     .sort((a, b) => a.startMin - b.startMin);
-  const selectedExams = exams.filter((exam) => exam.dateIso === selectedDateKey);
-  const todayKey = toLocalDateString(new Date());
-
-  const moveMonth = (amount: number) => {
-    const nextMonth = new Date(year, month + amount, 1);
-    chooseDate(nextMonth);
-  };
-
-  if (!dateReady) return <div className="py-24 text-center text-sm text-white/60">Loading your calendar…</div>;
+  const selectedDayExams = exams.filter((ex) => ex.dateIso === selectedIso);
 
   return (
-    <div className="space-y-6 py-4">
-      <section className="calendar-heading glass-panel">
+    <div className="space-y-6">
+      <div className="hud-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="eyebrow"><span className="live-dot" /> MONTH VIEW</div>
-          <h1>{monthLabel}</h1>
-          <p>Recurring classes and upcoming exams, laid out across the month.</p>
-        </div>
-        <div className="calendar-month-controls" aria-label="Calendar month controls">
-          <button type="button" onClick={() => moveMonth(-1)} aria-label="Previous month"><ChevronLeft size={17} /></button>
-          <button type="button" onClick={() => moveMonth(1)} aria-label="Next month"><ChevronRight size={17} /></button>
-        </div>
-      </section>
-
-      <section className="glass-panel calendar-panel" aria-label={`${monthLabel} calendar`}>
-        <div className="month-grid">
-          {dayNames.map((day) => <div className="month-weekday" key={day}>{day}</div>)}
-          {cells.map((dateNumber, index) => {
-            if (!dateNumber) return <div className="month-empty" key={`empty-${index}`} aria-hidden="true" />;
-
-            const date = new Date(year, month, dateNumber);
-            const dateKey = toLocalDateString(date);
-            const classCount = getEntriesForDate(entries, date).length;
-            const examCount = exams.filter((exam) => exam.dateIso === dateKey).length;
-            const isSelected = selectedDateKey === dateKey;
-
-            return (
-              <button
-                type="button"
-                key={dateKey}
-                onClick={() => chooseDate(date)}
-                className={`month-day ${isSelected ? "is-selected" : ""} ${dateKey === todayKey ? "is-today" : ""}`}
-                aria-pressed={isSelected}
-                aria-label={`${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}${classCount ? `, ${classCount} classes` : ""}${examCount ? `, ${examCount} deadlines` : ""}`}
-              >
-                <span className="month-day-number">{dateNumber}</span>
-                <span className="calendar-markers" aria-hidden="true">
-                  {classCount > 0 && <i className="class-marker" />}
-                  {examCount > 0 && <i className="exam-marker" />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="calendar-legend"><span><i className="class-marker" /> Weekly classes</span><span><i className="exam-marker" /> Exam or deadline</span></div>
-      </section>
-
-      <section className="calendar-day-panel glass-panel" aria-live="polite">
-        <div className="calendar-day-heading">
-          <div>
-            <div className="eyebrow"><CalendarDays size={13} /> SELECTED DAY</div>
-            <h2>{selectedDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</h2>
+          <div className="font-mono-tech text-[11px] text-[#00F5D4] tracking-wider">
+            CHRONO.CALENDAR // MONTHLY MATRIX
           </div>
-          <div className="calendar-selected-actions">
-            <span>{selectedEntries.length + selectedExams.length} items</span>
-            <Link className="calendar-date-edit" href={`/week?date=${selectedDateKey}`}>Edit this date</Link>
-          </div>
+          <h1 className="text-2xl font-bold text-white">{monthLabel}</h1>
         </div>
-        {selectedEntries.length === 0 && selectedExams.length === 0 ? (
-          <p className="calendar-empty-state">No classes or deadlines on this day.</p>
-        ) : (
-          <div className="calendar-events">
-            {selectedEntries.map((entry) => (
-              <article className="calendar-event" key={entry.id}>
-                <span className="event-time">{formatMinutes(entry.startMin)} – {formatMinutes(entry.endMin)}</span>
-                <div className="calendar-event-info"><h3>{entry.subject}</h3><p>{[entry.room && `Room ${entry.room}`, entry.teacher].filter(Boolean).join(" · ") || "Class"}</p><EventProgressBar subject={entry.subject} eventDate={selectedDateKey} startMin={entry.startMin} endMin={entry.endMin} /></div>
-                <i className="class-marker" aria-hidden="true" />
-              </article>
-            ))}
-            {selectedExams.map((exam) => (
-              <article className="calendar-event" key={exam.id}>
-                <span className="event-time">DEADLINE</span>
-                <div><h3>{exam.title}</h3><p>{exam.subject} · {exam.priority.toLowerCase()} priority</p></div>
-                <i className="exam-marker" aria-hidden="true" />
-              </article>
+        <div className="font-mono-tech text-xs text-white/60">
+          SELECTED: <span className="text-[#00F5D4] font-bold">{selectedIso}</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-8 hud-panel p-4 sm:p-5 space-y-3">
+          <div className="grid grid-cols-7 gap-2 text-center font-mono-tech text-[11px] font-bold text-[#00F5D4]">
+            {dayNames.map((d) => (
+              <div key={d} className="py-1">
+                {d}
+              </div>
             ))}
           </div>
-        )}
-      </section>
+
+          <div className="grid grid-cols-7 gap-2">
+            {Array.from({ length: firstDayOffset }).map((_, i) => (
+              <div key={`empty-${i}`} className="p-3 rounded-lg bg-white/[0.01]" />
+            ))}
+
+            {Array.from({ length: daysInMonth }).map((_, idx) => {
+              const dateNum = idx + 1;
+              const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(
+                dateNum
+              ).padStart(2, "0")}`;
+              const dow = ((new Date(year, month, dateNum).getDay() + 6) % 7) + 1;
+              const hasClasses = entries.some((e) => e.day === dow);
+              const hasExams = exams.some((ex) => ex.dateIso === iso);
+              const isSelected = selectedDate === dateNum;
+              const isToday = dateNum === now.getDate();
+
+              return (
+                <button
+                  key={dateNum}
+                  onClick={() => setSelectedDate(dateNum)}
+                  className={`p-2.5 sm:p-3 rounded-lg text-left space-y-2 transition-all border ${
+                    isSelected
+                      ? "bg-[#00F5D4]/15 border-[#00F5D4] shadow-[0_0_16px_rgba(0,245,212,0.2)]"
+                      : isToday
+                        ? "bg-[#5B6CFF]/15 border-[#5B6CFF]/60"
+                        : "bg-black/30 border-white/10 hover:border-white/25"
+                  }`}
+                >
+                  <span
+                    className={`font-mono-tech font-bold text-xs ${
+                      isSelected ? "text-[#00F5D4]" : "text-white"
+                    }`}
+                  >
+                    {dateNum}
+                  </span>
+                  <div className="flex gap-1 min-h-[6px]">
+                    {hasClasses && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#00F5D4]" />
+                    )}
+                    {hasExams && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF2A5F]" />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Selected Day Inspector */}
+        <div className="lg:col-span-4 hud-panel p-5 space-y-4">
+          <div className="border-b border-white/10 pb-3">
+            <div className="font-mono-tech text-[10px] text-[#00F5D4]">
+              DAY INSPECTOR // {dayNames[selectedDayOfWeek - 1]}
+            </div>
+            <h2 className="text-lg font-bold text-white">{selectedIso}</h2>
+          </div>
+
+          {selectedDayExams.length > 0 && (
+            <div className="space-y-2">
+              <div className="font-mono-tech text-[10px] text-[#FF2A5F]">
+                DEADLINES ({selectedDayExams.length})
+              </div>
+              {selectedDayExams.map((ex) => (
+                <div
+                  key={ex.id}
+                  className="p-3 rounded-lg bg-[#FF2A5F]/10 border border-[#FF2A5F]/40"
+                >
+                  <div className="font-bold text-xs text-white">{ex.title}</div>
+                  <div className="font-mono-tech text-[10px] text-white/70">
+                    {ex.subject} &bull; {ex.priority}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <div className="font-mono-tech text-[10px] text-white/50">
+              CLASSES ({selectedDayEntries.length})
+            </div>
+            {selectedDayEntries.length === 0 ? (
+              <p className="font-mono-tech text-xs text-white/40 py-4">
+                No classes scheduled.
+              </p>
+            ) : (
+              selectedDayEntries.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="p-3 rounded-lg bg-black/40 border border-white/10 border-l-2 border-l-[#00F5D4]"
+                >
+                  <div className="font-mono-tech text-[10px] text-[#00F5D4]">
+                    {formatMinutes(entry.startMin)} &ndash;{" "}
+                    {formatMinutes(entry.endMin)}
+                  </div>
+                  <div className="font-bold text-xs text-white mt-0.5">
+                    {entry.subject}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

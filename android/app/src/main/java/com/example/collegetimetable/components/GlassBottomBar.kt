@@ -37,18 +37,18 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.collegetimetable.OrbitForeground
+import com.example.collegetimetable.OrbitMonoFamily
 import com.example.collegetimetable.OrbitLine
 import com.example.collegetimetable.OrbitMuted
 import com.example.collegetimetable.OrbitSurfaceTop
 import dev.chrisbanes.haze.HazeState
 
 enum class NavigationDestination(val label: String, val icon: ImageVector) {
-    TODAY("Studio", Icons.Default.Today),
-    WEEK("Week", Icons.Default.GridView),
-    ATTENDANCE("Bunks", Icons.Default.CheckCircle),
-    EXAMS("Exams", Icons.AutoMirrored.Filled.Assignment),
-    SETTINGS("Settings", Icons.Default.Settings)
+    TODAY("CMD", Icons.Default.Today),
+    WEEK("MATRIX", Icons.Default.GridView),
+    ATTENDANCE("BUNKS", Icons.Default.CheckCircle),
+    EXAMS("EXAMS", Icons.AutoMirrored.Filled.Assignment),
+    SETTINGS("SYS", Icons.Default.Settings)
 }
 
 @Composable
@@ -112,9 +112,10 @@ fun GlassBottomBar(
                     Text(
                         text = destination.label,
                         style = MaterialTheme.typography.labelSmall,
+                        fontFamily = OrbitMonoFamily,
                         fontSize = 10.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) OrbitForeground else OrbitMuted
+                        color = if (isSelected) accentColor else OrbitMuted
                     )
                 }
             }

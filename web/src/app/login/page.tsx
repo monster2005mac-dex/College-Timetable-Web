@@ -1,9 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import { useEffect, useState } from "react";
+import {
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+} from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
+import {
+  checkDeviceBiometricAvailable,
+  authenticateWithDeviceBiometrics,
+} from "@/lib/webauthn";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,20 +19,46 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hasBiometrics, setHasBiometrics] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    checkDeviceBiometricAvailable().then(setHasBiometrics);
+  }, []);
 
   const handleGoogleSignIn = async () => {
     try {
       setError(null);
+      setSubmitting(true);
       await signInWithPopup(auth, googleProvider);
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message || "Failed to sign in with Google");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to sign in with Google";
+      setError(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeviceBiometricAuth = async () => {
+    try {
+      setError(null);
+      setSubmitting(true);
+      await authenticateWithDeviceBiometrics(email);
+      router.push("/dashboard");
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Device biometric authentication failed";
+      setError(msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSubmitting(true);
     try {
       if (isSignUp) {
         await createUserWithEmailAndPassword(auth, email, password);
@@ -32,87 +66,108 @@ export default function LoginPage() {
         await signInWithEmailAndPassword(auth, email, password);
       }
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message || "Authentication failed");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Authentication failed";
+      setError(msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[70vh]">
-      <div className="glass-panel p-8 w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
+    <div className="flex items-center justify-center min-h-[72vh]">
+      <div className="hud-panel-active p-6 sm:p-8 w-full max-w-md space-y-6">
+        <div className="space-y-2 border-b border-white/10 pb-4">
+          <div className="font-mono-tech text-[11px] text-[#00F5D4] tracking-wider">
+            AUTH.TERMINAL // CLOUD SYNC
+          </div>
           <h2 className="text-2xl font-bold text-white">
-            {isSignUp ? "Create Account" : "Welcome Back"}
+            {isSignUp ? "Initialize Account" : "Connect Session"}
           </h2>
-          <p className="text-xs text-white/70">
-            Sign in to sync your schedule across Web &amp; Android
+          <p className="text-xs text-white/60">
+            Authenticate to sync timetable, attendance, and exams across Web &amp; Android.
           </p>
         </div>
 
         {error && (
-          <div className="p-3 bg-[#B43C32]/12 border border-red-500 rounded-xl text-xs text-[#B43C32]">
-            {error}
+          <div className="p-3 bg-[#FF2A5F]/15 border border-[#FF2A5F]/50 rounded-lg font-mono-tech text-xs text-[#FF8BA7]">
+            ERR // {error}
           </div>
         )}
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           <button
             onClick={handleGoogleSignIn}
-            className="w-full py-3 px-4 rounded-xl bg-white text-[#FFFDF9] font-bold flex items-center justify-center space-x-3 hover:bg-gray-100 transition-colors text-sm"
+            disabled={submitting}
+            className="w-full py-3 px-4 rounded-lg bg-white text-[#05070B] font-bold text-xs tracking-wide hover:bg-[#00F5D4] transition-colors disabled:opacity-60"
           >
-            <span>Sign in with Google</span>
+            CONTINUE WITH GOOGLE
           </button>
 
+          {hasBiometrics && (
+            <button
+              onClick={handleDeviceBiometricAuth}
+              disabled={submitting}
+              className="w-full py-3 px-4 hud-btn-ghost font-mono-tech text-xs disabled:opacity-60"
+            >
+              PASSKEY / DEVICE BIOMETRICS
+            </button>
+          )}
         </div>
 
-        <div className="relative flex items-center justify-center my-4">
-          <div className="border-t border-white/20 w-full" />
-          <span className="bg-[#141820] px-3 text-xs text-[#8E98A8] absolute">OR</span>
+        <div className="relative flex items-center justify-center">
+          <div className="border-t border-white/10 w-full" />
+          <span className="bg-[#080B13] px-3 font-mono-tech text-[10px] text-white/40 absolute">
+            OR CREDENTIALS
+          </span>
         </div>
 
         <form onSubmit={handleEmailAuth} className="space-y-4">
           <div>
-            <label htmlFor="email" className="block text-xs font-semibold text-white/80 mb-1">Email</label>
+            <label className="block font-mono-tech text-[11px] text-white/70 mb-1.5">
+              EMAIL ADDRESS
+            </label>
             <input
-              id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/40 text-sm focus:outline-none focus:border-[var(--accent)]"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-black/40 border border-white/15 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#00F5D4]"
               placeholder="student@university.edu"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-xs font-semibold text-white/80 mb-1">Password</label>
+            <label className="block font-mono-tech text-[11px] text-white/70 mb-1.5">
+              PASSWORD
+            </label>
             <input
-              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/40 text-sm focus:outline-none focus:border-[var(--accent)]"
+              className="w-full px-3.5 py-2.5 rounded-lg bg-black/40 border border-white/15 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#00F5D4]"
               placeholder="••••••••"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-[var(--accent)] text-[#FFFDF9] font-extrabold text-sm hover:opacity-90 transition-colors"
+            disabled={submitting}
+            className="w-full py-3 hud-btn-primary font-mono-tech text-xs tracking-wider disabled:opacity-60"
           >
-            {isSignUp ? "Sign Up" : "Sign In"}
+            {isSignUp ? "CREATE ACCOUNT" : "AUTHENTICATE"}
           </button>
         </form>
 
-        <div className="text-center pt-2">
+        <div className="text-center pt-1">
           <button
             onClick={() => setIsSignUp(!isSignUp)}
-            className="text-xs text-[var(--accent)] hover:underline"
+            className="font-mono-tech text-xs text-[#00F5D4] hover:underline"
           >
             {isSignUp
-              ? "Already have an account? Sign In"
-              : "Don't have an account? Sign Up"}
+              ? "EXISTING USER? SIGN IN"
+              : "NEW USER? INITIALIZE ACCOUNT"}
           </button>
         </div>
       </div>

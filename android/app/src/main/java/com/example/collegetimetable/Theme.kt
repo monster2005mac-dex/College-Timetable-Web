@@ -15,23 +15,23 @@ import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// --- Obsidian Studio Design Tokens ---
-val OrbitBackground = Color(0xFF0B0D11)
-val OrbitSurfaceTop = Color(0xFF141820)
-val OrbitSurfaceBottom = Color(0xFF1B212C)
-val OrbitForeground = Color(0xFFF4F5F7)
-val OrbitMuted = Color(0xFF8E98A8)
-val OrbitLine = Color(0x18FFFFFF)
-val OrbitLime = Color(0xFF5B8DEF)   // Cobalt primary
-val OrbitBlue = Color(0xFF34D399)   // Emerald secondary
-val OrbitPeach = Color(0xFFF59E0B)  // Amber
-val OrbitViolet = Color(0xFFA78BFA) // Violet
+// --- CHRONO//GRID Fusion Tech Design Tokens ---
+val OrbitBackground = Color(0xFF05070B)
+val OrbitSurfaceTop = Color(0xFF0B101B)
+val OrbitSurfaceBottom = Color(0xFF111827)
+val OrbitForeground = Color(0xFFF4F7FB)
+val OrbitMuted = Color(0xFF8E9BB0)
+val OrbitLine = Color(0x2200F5D4)
+val OrbitLime = Color(0xFF00F5D4)   // Hyper Cyan primary
+val OrbitBlue = Color(0xFFA3FF12)   // Plasma Lime secondary
+val OrbitPeach = Color(0xFFFFB800)  // Signal Amber
+val OrbitViolet = Color(0xFF5B6CFF) // Electric Indigo
 
 enum class GrimoireAccent(val key: String, val label: String, val color: Color) {
-    LIME("lime", "Cobalt", OrbitLime),
-    BLUE("blue", "Emerald", OrbitBlue),
-    PEACH("peach", "Amber", OrbitPeach),
-    VIOLET("violet", "Violet", OrbitViolet);
+    LIME("lime", "Hyper Cyan", OrbitLime),
+    BLUE("blue", "Plasma Lime", OrbitBlue),
+    PEACH("peach", "Signal Amber", OrbitPeach),
+    VIOLET("violet", "Electric Indigo", OrbitViolet);
 
     companion object {
         fun fromKey(key: String?): GrimoireAccent? = entries.firstOrNull { it.key == key }
@@ -39,17 +39,17 @@ enum class GrimoireAccent(val key: String, val label: String, val color: Color) 
 }
 
 // --- Semantic Color Tokens ---
-val GlassSuccessColor = Color(0xFF34D399)
-val OnGlassSuccessColor = Color(0xFF091A14)
+val GlassSuccessColor = Color(0xFFA3FF12)
+val OnGlassSuccessColor = Color(0xFF05070B)
 
-val GlassErrorColor = Color(0xFFF87171)
+val GlassErrorColor = Color(0xFFFF2A5F)
 val OnGlassErrorColor = Color(0xFFFFF5F5)
 
-val GlassWarningColor = Color(0xFFF59E0B)
-val OnGlassWarningColor = Color(0xFF1B1406)
+val GlassWarningColor = Color(0xFFFFB800)
+val OnGlassWarningColor = Color(0xFF05070B)
 
-val GlassInfoColor = Color(0xFF5B8DEF)
-val OnGlassInfoColor = Color(0xFFFFFFFF)
+val GlassInfoColor = Color(0xFF00F5D4)
+val OnGlassInfoColor = Color(0xFF05070B)
 
 /** Returns high-contrast foreground color (dark ink on bright accents, white on deep accents). */
 fun contrastOn(background: Color): Color {
@@ -57,11 +57,11 @@ fun contrastOn(background: Color): Color {
     return if (luminance > 0.56f) OrbitBackground else Color.White
 }
 
-// --- Shape Tokens ---
-val GlassCardShape = RoundedCornerShape(16.dp)
-val GlassDialogShape = RoundedCornerShape(22.dp)
-val GlassInputShape = RoundedCornerShape(12.dp)
-val GlassPillShape = CircleShape
+// --- Sharp Precision HUD Shape Tokens ---
+val GlassCardShape = RoundedCornerShape(12.dp)
+val GlassDialogShape = RoundedCornerShape(14.dp)
+val GlassInputShape = RoundedCornerShape(8.dp)
+val GlassPillShape = RoundedCornerShape(6.dp)
 
 // --- Google Fonts Typography (Space Grotesk + Inter + JetBrains Mono) ---
 val fontProvider = GoogleFont.Provider(
